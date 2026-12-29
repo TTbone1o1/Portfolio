@@ -1,4 +1,4 @@
-import type { Project } from '../../content/portfolio'
+import { projectIconPath, type Project } from '../../content/portfolio'
 import './ProjectIcon.css'
 
 export function ProjectIcon({ project }: { project: Project }) {
@@ -10,5 +10,5 @@ export function ProjectIcon({ project }: { project: Project }) {
     )
   }
 
-  return <img className="project-icon" src={`/projects/${project.id}-icon.webp`} alt="" />
+  return <img className="project-icon" src={projectIconPath(project)} alt="" />
 }

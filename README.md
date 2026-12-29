@@ -17,8 +17,8 @@ Run `pnpm lint` and `pnpm build` to check the code and create the production sit
 
 - Edit the profile, links, and project order in [portfolio.ts](src/content/portfolio.ts). Each project needs a unique ID.
 - Set `profile.resumeUrl` to a public path such as `/resume.pdf` for a PDF stored at `public/resume.pdf`. The résumé summary works on its own. Email and phone are optional.
-- Store a silent H.264 `<id>.mp4` and matching `<id>.jpg` poster in `public/projects/`. Describe the action in `previewAlt`. Use `<id>-icon.webp` for résumé icons. Crosi uses a lettermark.
-- Each component has its own folder in [src/components](src/components). ProjectList tracks where the visitor entered. Keyhole draws the expanding opening. SquareCursor inverts the pixels beneath a mouse pointer. ProjectDetails reveals each project on first view. ProjectPreview manages playback and the device frame. PreviewControls handles seeking and full screen.
+- Store a silent H.264 `<id>.mp4` and matching `<id>.jpg` poster in `public/projects/`. Describe the action in `previewAlt`. The résumé and iOS project cursors share `<id>-icon.webp`. Crosi uses a lettermark on the résumé.
+- Each component has its own folder in [src/components](src/components). ProjectList tracks where the visitor entered. Keyhole draws the expanding opening. ProjectCursor switches between an inverted square and the app icon under the mouse. ProjectDetails reveals each project on first view. ProjectPreview manages playback and the device frame. PreviewControls handles seeking and full screen.
 
 ## Preview recordings
 
@@ -35,3 +35,5 @@ The iOS clips use the projects’ SwiftUI screens in isolated iPhone simulators.
 ## Interaction checks
 
 Open any keyhole by clicking, tapping, or pressing Enter or Space. Scroll to the other projects and back. Each panel should reveal once and remain open until reload. Test play, pause, seeking, full screen, the Crosi link and the three profile dialogs. Videos pause offscreen. A manual pause should persist when you scroll back. With reduced motion enabled, projects appear immediately and videos wait for a play request.
+
+Hold the mouse still over the project text and scroll. Each iOS project should show its own icon. The inverted square should return over Crosi, controls, navigation and locked projects. Touch and forced colors keep native pointer behavior.

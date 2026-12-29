@@ -28,6 +28,7 @@ export function ProjectList() {
             ref={isEntry ? selected : null}
             className={isEntry ? 'project unlocked' : 'project'}
             tabIndex={isEntry ? -1 : undefined}
+            data-cursor-app={entry && project.platform === 'iOS' ? project.id : undefined}
             aria-label={entry ? project.name : `Project ${index + 1}`}
           >
             <div className="project-index page-width" aria-hidden="true">

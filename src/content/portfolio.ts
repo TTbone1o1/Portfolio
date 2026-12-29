@@ -99,6 +99,10 @@ export const projects: Project[] = [
   },
 ]
 
+export function projectIconPath(project: Project) {
+  return `/projects/${project.id}-icon.webp`
+}
+
 export function formatCount(value: number) {
   return String(value).padStart(2, '0')
 }

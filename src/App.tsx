@@ -4,7 +4,7 @@ import { Header } from './components/Header/Header'
 import { Hero } from './components/Hero/Hero'
 import { Profile } from './components/Profile/Profile'
 import { ProjectList } from './components/ProjectList/ProjectList'
-import { SquareCursor } from './components/SquareCursor/SquareCursor'
+import { ProjectCursor } from './components/ProjectCursor/ProjectCursor'
 import type { ProfilePage } from './content/portfolio'
 
 export default function App() {
@@ -21,7 +21,7 @@ export default function App() {
         <Footer />
       </div>
       {page && <Profile page={page} onClose={() => setPage(null)} />}
-      <SquareCursor dialogOpen={page !== null} />
+      <ProjectCursor dialogOpen={page !== null} />
     </>
   )
 }
