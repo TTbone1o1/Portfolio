@@ -1,0 +1,97 @@
+.header-inner,
+.brand,
+.site-header nav {
+  display: flex;
+  align-items: center;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: black;
+}
+
+.header-inner {
+  justify-content: space-between;
+  min-height: var(--header-height);
+  padding-right: 1.8%;
+  border-bottom: var(--rule);
+}
+
+.brand {
+  gap: 2cqw;
+}
+
+.brand-mark {
+  margin-left: -0.1em;
+  font-size: clamp(2.25rem, 3.65cqw, 3.75rem);
+  line-height: 1;
+  letter-spacing: -0.061em;
+}
+
+.brand-name {
+  padding-top: 0.45em;
+  font:
+    500 clamp(0.8125rem, 1.115cqw, 1.125rem) 'IBM Plex Mono',
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.067em;
+}
+
+.site-header nav {
+  gap: clamp(20px, 2.2cqw, 40px);
+  font-size: clamp(1rem, 1.265cqw, 1.25rem);
+  font-weight: 500;
+  letter-spacing: -0.024em;
+}
+
+.site-header nav > * {
+  padding-block: 12px;
+}
+
+.site-header [aria-current] {
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .header-inner {
+    padding-right: 0;
+  }
+
+  .brand-name {
+    max-width: 8.5ch;
+    padding-top: 0;
+    font-size: clamp(0.625rem, 2.75cqw, 0.75rem);
+    line-height: 1.2;
+  }
+
+  .brand {
+    gap: 2.4cqw;
+  }
+
+  .site-header nav {
+    gap: 3.5cqw;
+    font-size: clamp(0.75rem, 3.9cqw, 1rem);
+  }
+
+  .brand-mark {
+    font-size: clamp(1.875rem, 9.35cqw, 2.4rem);
+  }
+}
+
+@media (max-width: 349px) {
+  .brand-name {
+    font-size: 0.55rem;
+  }
+
+  .brand {
+    gap: 1.5cqw;
+  }
+}
+
+@media (max-width: 315px) {
+  .brand-name {
+    display: none;
+  }
+}

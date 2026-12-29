@@ -1,151 +1,104 @@
-export type ProjectId = 'crosi' | 'portio' | 'timecapped'
-
-export type ProjectStat = {
-  label: string
-  value: string
+export const profile = {
+  name: 'Abraham May',
+  role: 'Front-end developer',
+  platforms: 'Web & iOS',
+  skills: ['React', 'TypeScript', 'SwiftUI'],
+  about: [
+    'I’m Abraham, a front-end developer building apps for the web and iOS.',
+    'I like starting with a small frustration. I kept writing the same caption for three different platforms, so I built Crosi. I wanted to keep a journal without filling a page every day, so I made TimeCapped.',
+  ],
+  linkedin: 'https://www.linkedin.com/in/abrahammay/',
+  github: 'https://github.com/TTbone1o1',
+  resumeUrl: '',
+  email: '',
+  phone: '',
 }
 
-export type ProjectLink = {
-  label: string
-  href: string | null
-}
+export const profilePages = ['About', 'Résumé', 'Contact'] as const
+export type ProfilePage = (typeof profilePages)[number]
 
-export type CaseStudy = {
-  problem: string
-  solution: string
-  role: string
-  techStack: string[]
-  learned: string
-  links: ProjectLink[]
-}
-
-export type Project = {
-  id: ProjectId
-  number: string
+export interface Project {
+  id: string
   name: string
-  tagline: string
   summary: string
-  videoSrc: string | null
-  viewHref: string | null
-  techStack: string[]
-  stats: ProjectStat[]
-  caseStudy: CaseStudy
+  platform: 'Web' | 'iOS'
+  category: string
+  headline: string
+  description: string
+  technologies: string[]
+  previewAlt: string
+  url?: string
 }
-
-export const displayName = 'Abraham May'
-
-export const resumeHref = '/Abraham_Resume.pdf'
-
-export const contactDetails = {
-  email: 'AbrahamMay1015@gmail.com',
-  emailHref: 'mailto:AbrahamMay1015@gmail.com',
-  phone: '615-604-9977',
-  phoneHref: 'tel:6156049977',
-}
-
-export const primaryLinks = [
-  {
-    label: 'GitHub',
-    href: 'https://github.com/TTbone1o1',
-  },
-  {
-    label: 'LinkedIn',
-    href: 'https://www.linkedin.com/in/abrahammay/',
-  },
-]
 
 export const projects: Project[] = [
   {
-    id: 'crosi',
-    number: '01',
-    name: 'Crosi.co',
-    tagline: 'Cross-platform publishing without repeated upload work.',
-    summary:
-      'I made this based on a problem I had myself. Crosi.co makes uploading posts across platforms easier and cuts down repetitive posting work.',
-    videoSrc: null,
-    viewHref: null,
-    techStack: ['React', 'TypeScript', 'Product UX', 'Automation Thinking'],
-    stats: [
-      { label: 'Platforms unified', value: '3 surfaces' },
-      { label: 'Publishing flow', value: '1 upload path' },
-      { label: 'Pain removed', value: 'Less repeat work' },
-    ],
-    caseStudy: {
-      problem:
-        'Posting the same content across multiple platforms meant rewriting captions, repeating uploads, and managing three slightly different flows every time.',
-      solution:
-        'I designed Crosi.co as one publishing flow that reduces duplicated upload steps and turns cross-platform posting into a cleaner product workflow.',
-      role:
-        'I owned the concept, product direction, interface design, and implementation decisions around simplifying the publishing flow.',
-      techStack: ['React', 'TypeScript', 'UI systems', 'Product strategy'],
-      learned:
-        'I learned that a strong product starts by compressing repeated effort into one obvious action instead of just making the existing workflow prettier.',
-      links: [
-        { label: 'View project', href: null },
-        { label: 'Watch demo', href: null },
-      ],
-    },
-  },
-  {
-    id: 'portio',
-    number: '02',
-    name: 'Portio',
-    tagline: 'Photo-first nutrition logging with less friction.',
-    summary:
-      'I had a problem with counting calories, so I made an app that records the foods you take a photo of and makes logging meals simpler.',
-    videoSrc: null,
-    viewHref: null,
-    techStack: ['React Native', 'TypeScript', 'Camera UX', 'Nutrition flows'],
-    stats: [
-      { label: 'Input method', value: '1 quick photo' },
-      { label: 'Nutrition view', value: '4 core macros' },
-      { label: 'Logging goal', value: 'Less friction' },
-    ],
-    caseStudy: {
-      problem:
-        'Traditional calorie tracking feels slow because every meal becomes manual search, guessing, and too many steps before anything gets recorded.',
-      solution:
-        'Portio starts with a photo and turns it into a fast nutrition snapshot so logging meals feels closer to capturing than data entry.',
-      role:
-        'I shaped the product around the user flow, built the interaction direction, and focused on reducing friction in the meal logging experience.',
-      techStack: ['React Native', 'TypeScript', 'Camera flows', 'Mobile product UX'],
-      learned:
-        'I learned that health tools only work when the interface respects how little patience people have in the moment they need to log something.',
-      links: [
-        { label: 'View project', href: null },
-        { label: 'Watch demo', href: null },
-      ],
-    },
+    id: 'pixme',
+    name: 'Pixme',
+    summary: 'Instant photos with a flip side.',
+    platform: 'iOS',
+    category: 'In development',
+    headline: 'Instant photos with a flip side.',
+    description:
+      'Press the shutter and watch a print develop on the board. Turn it over to leave a note or sketch on the back.',
+    technologies: ['SwiftUI'],
+    previewAlt:
+      'A dog eyes a muffin in the viewfinder. The print develops, flips over for a “Nice try! :)” note and turns back.',
   },
   {
     id: 'timecapped',
-    number: '03',
-    name: 'Timecapped',
-    tagline: 'A lighter journaling habit built around one saved moment.',
-    summary:
-      'I always wanted to journal, and this became my first real breakthrough in mobile development while building something I actually wanted to use.',
-    videoSrc: null,
-    viewHref: null,
-    techStack: ['React Native', 'TypeScript', 'Habit design', 'Mobile UI'],
-    stats: [
-      { label: 'Daily ritual', value: '1 saved moment' },
-      { label: 'Entry style', value: 'Short-form capture' },
-      { label: 'Milestone', value: 'Mobile breakthrough' },
-    ],
-    caseStudy: {
-      problem:
-        'Journaling often fails because the blank page feels too big and the habit asks for more energy than most days can support.',
-      solution:
-        'Timecapped narrows the task down to capturing one memory, making the habit smaller, more approachable, and easier to return to daily.',
-      role:
-        'I used this project to push my mobile development ability forward while designing a calmer journaling experience around a single action.',
-      techStack: ['React Native', 'TypeScript', 'Interaction design', 'Habit systems'],
-      learned:
-        'I learned that reducing scope can make a product feel more personal, more usable, and more likely to become part of a real routine.',
-      links: [
-        { label: 'View project', href: null },
-        { label: 'Watch demo', href: null },
-      ],
-    },
+    name: 'TimeCapped',
+    summary: 'One photo a day, with a note.',
+    platform: 'iOS',
+    category: 'Photo journal',
+    headline: 'One photo. Forty words.',
+    description:
+      'I wanted a journal I could keep up with. Each day gets one photo and up to 40 words. Looking back, I can find a day by the picture I took.',
+    technologies: ['SwiftUI'],
+    previewAlt:
+      'A city photo opens to reveal a journal entry. Choosing an earlier day on the calendar brings up a bowl of ramen.',
+  },
+  {
+    id: 'portio',
+    name: 'Portio',
+    summary: 'A food journal that starts with a photo.',
+    platform: 'iOS',
+    category: 'Food journal',
+    headline: 'A food journal that starts with a photo.',
+    description:
+      'Take a photo of your meal. Portio logs it and estimates calories, protein and fat.',
+    technologies: ['SwiftUI'],
+    previewAlt:
+      'A photo of spicy ramen shrinks while Portio scans it. Sample nutrition estimates appear, then the meal joins the daily log.',
+  },
+  {
+    id: 'bubblr',
+    name: 'Bubblr',
+    summary: 'Voice notes that move as you speak.',
+    platform: 'iOS',
+    category: 'In development',
+    headline: 'See your voice as you speak.',
+    description:
+      'I built a little character that moves as you talk. Say “I love you” and it turns into a heart you can replay, save or share.',
+    technologies: ['SwiftUI'],
+    previewAlt:
+      'A pink heart pulses during playback, bursts into tiny hearts and settles into the list of saved recordings.',
+  },
+  {
+    id: 'crosi',
+    name: 'Crosi',
+    summary: 'One video. Three platforms.',
+    platform: 'Web',
+    category: 'Live website',
+    headline: 'Post once. Reach three.',
+    description:
+      'I built a single editor for YouTube, Instagram and TikTok. Write one caption, tailor it to each platform and track each upload.',
+    technologies: ['Next.js', 'React', 'TypeScript'],
+    previewAlt:
+      'Crosi shows its three platform connections. A shared caption is typed, then customized for YouTube.',
+    url: 'https://crosi.co',
   },
 ]
+
+export function formatCount(value: number) {
+  return String(value).padStart(2, '0')
+}

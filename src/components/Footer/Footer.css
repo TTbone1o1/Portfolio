@@ -1,0 +1,34 @@
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: clamp(76px, 7.22vw, 128px);
+  font-size: clamp(0.9375rem, 1.18vw, 1.25rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.site-footer ul {
+  display: flex;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer li + li::before {
+  margin-inline: 1.2em;
+  content: '/';
+}
+
+.site-footer a {
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .site-footer {
+    font-size: clamp(0.75rem, 3.3vw, 0.9375rem);
+  }
+
+  .site-footer li + li::before {
+    margin-inline: 0.56em;
+  }
+}

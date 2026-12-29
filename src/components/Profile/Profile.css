@@ -1,0 +1,64 @@
+.profile {
+  display: grid;
+  gap: 1em;
+  padding-block: 5.7cqw 7cqw;
+  font-size: clamp(1rem, 3.13cqw, 1.3125rem);
+  line-height: 1.48;
+  letter-spacing: -0.025em;
+}
+
+.profile h2 {
+  margin-left: -0.06em;
+  font-size: 11.75cqw;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  word-spacing: 0.06em;
+}
+
+.profile h3 {
+  margin-top: 1em;
+}
+
+.profile ul {
+  display: grid;
+  gap: 0.75em;
+  padding: 0;
+  font-size: max(0.9375rem, 2.55cqw);
+  list-style: none;
+}
+
+.profile li {
+  --icon-size: clamp(32px, 5.6cqw, 38px);
+  display: grid;
+  align-items: center;
+  gap: 0.85em;
+  grid-template-columns: var(--icon-size) 24% 1fr;
+}
+
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1em;
+  margin-top: 0.5em;
+  padding-top: 1.25em;
+  border-top: var(--rule);
+  font-weight: 600;
+  font-size: max(1rem, 2.75cqw);
+}
+
+.profile-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+}
+
+@container (width < 540px) {
+  .profile li {
+    grid-template-columns: var(--icon-size) 1fr;
+    row-gap: 0.1em;
+  }
+
+  .profile .project-icon {
+    grid-row: span 2;
+  }
+}

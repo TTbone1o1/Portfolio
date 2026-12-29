@@ -1,30 +1,40 @@
-@import "tailwindcss";
-
-:root {
-  --bg: #fffffe;
-  --text: #282828;
-  --display:
-    'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', 'URW Palladio L',
-    Georgia, serif;
-  --sans:
-    'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial,
-    sans-serif;
-  --mono: 'SFMono-Regular', 'SF Mono', Consolas, 'Liberation Mono', monospace;
-
-  font-family: var(--sans);
-  font-size: 18px;
-  line-height: 1.55;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  color: var(--text);
-  background: var(--bg);
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
 }
 
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-weight: 500;
+  font-display: swap;
+  src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2') format('woff2');
+}
+
+:root {
+  --rule: 1px solid rgb(255 255 255 / 22%);
+  --page-width: min(93.3333%, 1680px);
+  --header-height: clamp(72px, min(6.6vw, 10svh), 116px);
+  --hero-height: clamp(171px, 20.35vw, 366px);
+  --stage-height: clamp(470px, 100svh - var(--header-height) - var(--hero-height), 840px);
+  font-family: Inter, Arial, sans-serif;
+  font-synthesis: none;
+  color: white;
+  background: black;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header-height);
 }
 
 *,
@@ -33,44 +43,92 @@ a {
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-  background: var(--bg);
-}
-
-#root {
-  min-height: 100vh;
-}
-
-a {
-  color: inherit;
-}
-
+body,
 h1,
 h2,
 h3,
 p,
-ol,
-ul {
-  margin-top: 0;
+ul,
+figure {
+  margin: 0;
 }
 
-code {
-  padding: 0.14rem 0.42rem;
-  border-radius: 0.5rem;
-  background: rgba(255, 255, 255, 0.7);
-  font-family: var(--mono);
-  font-size: 0.9em;
+a,
+button {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
-@media (max-width: 1024px) {
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+::selection {
+  background: #3664e9;
+  color: white;
+}
+
+.page-width {
+  width: var(--page-width);
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.display-type {
+  font-weight: 900;
+  font-style: italic;
+}
+
+.eyebrow {
+  font-size: clamp(0.75rem, 1.04cqw, 1rem);
+  font-weight: 700;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+
+.text-link:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+@media (max-width: 700px) {
   :root {
-    font-size: 16px;
+    --page-width: calc(100% - 36px);
+    --header-height: 68px;
+    --hero-height: auto;
+    --stage-height: clamp(275px, 100svh - 62vw - 140px, 640px);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --header-height: 56px;
+    --hero-height: clamp(122px, 16vw, 178px);
+    --stage-height: max(228px, 100svh - var(--header-height));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

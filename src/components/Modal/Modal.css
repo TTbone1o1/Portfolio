@@ -1,0 +1,62 @@
+:root:has(.modal[open]) {
+  overflow: hidden;
+}
+
+.modal {
+  --rule: 1px solid rgb(0 0 0 / 22%);
+  width: min(660px, 92vw);
+  max-width: none;
+  max-height: 92dvh;
+  padding: 0;
+  border: none;
+  color: black;
+  overflow: visible;
+  background: transparent;
+}
+
+.modal-panel {
+  background: white;
+  container-type: inline-size;
+  animation: open-profile 360ms cubic-bezier(0.5, 0, 0, 1);
+}
+
+.modal::backdrop {
+  background: rgb(0 0 0 / 76%);
+}
+
+.modal-surface {
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline: 6cqw;
+}
+
+.modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: max(12px, 2.8cqw);
+  border-bottom: var(--rule);
+  background: white;
+}
+
+.modal-close {
+  display: grid;
+  place-items: center;
+  margin-right: -10px;
+  width: 44px;
+  aspect-ratio: 1;
+}
+
+.modal-close:hover {
+  background: black;
+  color: white;
+}
+
+@keyframes open-profile {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}

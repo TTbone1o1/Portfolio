@@ -1,0 +1,90 @@
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  min-height: var(--hero-height);
+  border-bottom: var(--rule);
+}
+
+.hero h1 {
+  margin-left: -0.04em;
+  font-size: 15.7cqw;
+  line-height: 1;
+  letter-spacing: -0.054em;
+  word-spacing: 0.074em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hero-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0.45cqw;
+  margin-bottom: 0.25cqw;
+}
+
+.hero-meta p {
+  font-size: clamp(1rem, 1.64cqw, 1.625rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.hero-meta p span {
+  margin-inline: 0.44em;
+}
+
+.hero-meta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1em;
+}
+
+.hero-meta a span {
+  letter-spacing: 0.03em;
+}
+
+.hero-meta svg {
+  margin-left: 0.57em;
+  font-size: 1.32em;
+  transition: transform 180ms ease;
+}
+
+.hero-meta a:hover svg {
+  transform: translateY(4px);
+}
+
+@media (max-width: 700px) and (min-height: 501px), (max-width: 500px) {
+  .hero {
+    padding-block: 6cqw 14px;
+    gap: 5cqw;
+  }
+
+  .hero h1 {
+    font-size: 28.4cqw;
+    word-spacing: 0.11em;
+    line-height: 0.89;
+  }
+
+  .hero h1 span {
+    display: block;
+  }
+
+  .hero-meta {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 26px;
+  }
+
+  .hero-meta p {
+    font-size: clamp(0.875rem, 4.5cqw, 1.25rem);
+  }
+
+  .hero-meta a {
+    gap: 1em;
+  }
+
+  .hero-meta svg {
+    margin-left: auto;
+  }
+}

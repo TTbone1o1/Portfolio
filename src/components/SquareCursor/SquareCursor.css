@@ -1,0 +1,27 @@
+.square-cursor {
+  display: none;
+}
+
+@supports (mix-blend-mode: difference) and selector(:has(*)) {
+  @media (any-pointer: fine) and (any-hover: hover) and (forced-colors: none) {
+    :root:not(:has(:fullscreen)):has(.square-cursor:not([hidden])),
+    :root:not(:has(:fullscreen)):has(.square-cursor:not([hidden])) *,
+    :root:not(:has(:fullscreen)):has(.square-cursor:not([hidden])) dialog::backdrop {
+      cursor: none !important;
+    }
+
+    .square-cursor:not([hidden]) {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 10;
+      width: 16px;
+      height: 16px;
+      translate: -50% -50%;
+      background: white;
+      mix-blend-mode: difference;
+      pointer-events: none;
+    }
+  }
+}

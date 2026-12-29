@@ -1,0 +1,44 @@
+.project {
+  --keyhole-width: clamp(78px, var(--stage-height) * 0.235, 184px);
+  --lock-gap: calc(var(--keyhole-width) * 0.3);
+  --label-size: clamp(1rem, 1.32vw, 1.4rem);
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+  background: black;
+}
+
+.project.unlocked {
+  background: white;
+  outline: none;
+}
+
+.project-locked {
+  display: grid;
+  place-items: center;
+  height: var(--stage-height);
+  border-bottom: var(--rule);
+}
+
+/* Invert the index as the white mask passes underneath it. */
+.project-index {
+  position: absolute;
+  inset: clamp(24px, 2.9vw, 52px) 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  font: 500 clamp(0.875rem, 1.11vw, 1.1875rem) 'IBM Plex Mono', monospace;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+.project-index span {
+  opacity: 0.57;
+}
+
+.project-index svg {
+  width: 0.82em;
+  fill: currentColor;
+  margin-right: 0.55em;
+}

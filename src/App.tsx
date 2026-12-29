@@ -1,14 +1,27 @@
-import NameReveal from './components/NameReveal/NameReveal'
-import CursorPlayground from './components/CursorPlayground/CursorPlayground'
-import './App.css'
+import { useState } from 'react'
+import { Footer } from './components/Footer/Footer'
+import { Header } from './components/Header/Header'
+import { Hero } from './components/Hero/Hero'
+import { Profile } from './components/Profile/Profile'
+import { ProjectList } from './components/ProjectList/ProjectList'
+import { SquareCursor } from './components/SquareCursor/SquareCursor'
+import type { ProfilePage } from './content/portfolio'
 
-function App() {
+export default function App() {
+  const [page, setPage] = useState<ProfilePage | null>(null)
+
   return (
-    <main className="stage">
-      <NameReveal />
-      <CursorPlayground />
-    </main>
+    <>
+      <div className="portfolio" id="top">
+        <Header onSelect={setPage} />
+        <main>
+          <Hero />
+          <ProjectList />
+        </main>
+        <Footer />
+      </div>
+      {page && <Profile page={page} onClose={() => setPage(null)} />}
+      <SquareCursor dialogOpen={page !== null} />
+    </>
   )
 }
-
-export default App

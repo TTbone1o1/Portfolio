@@ -1,0 +1,20 @@
+.project-icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  background: white;
+  border-radius: 23%;
+  border: 1px solid #0002;
+  box-shadow: 0 2px 7px #0001;
+}
+
+.crosi-icon {
+  display: grid;
+  place-items: center;
+  padding-right: 0.055em;
+  font-size: calc(var(--icon-size) * 0.72);
+  line-height: 1;
+  background: #3664e9;
+  color: white;
+  border: none;
+  box-shadow: none;
+}
