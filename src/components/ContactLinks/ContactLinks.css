@@ -1,0 +1,18 @@
+.contact-links {
+  display: grid;
+  justify-items: start;
+  font-style: normal;
+}
+
+.contact-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+
+.contact-links svg {
+  width: 1em;
+  height: 1em;
+}

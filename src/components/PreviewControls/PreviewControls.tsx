@@ -6,6 +6,8 @@ type Player = HTMLVideoElement & { webkitEnterFullscreen?: () => void }
 interface PreviewControlsProps {
   video: RefObject<Player | null>
   playing: boolean
+  muted: boolean
+  onSound?: () => void
   onToggle: () => void
   onSeek: (time: number) => void
 }
@@ -14,10 +16,18 @@ function clock(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
 }
 
-export function PreviewControls({ video, playing, onToggle, onSeek }: PreviewControlsProps) {
+function toggleCaptions(player: Player | null) {
+  const track = player?.textTracks[0]
+  if (track) track.mode = track.mode === 'showing' ? 'disabled' : 'showing'
+}
+
+export function PreviewControls({
+  video, playing, muted, onSound, onToggle, onSeek,
+}: PreviewControlsProps) {
   const [time, setTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const [canExpand, setCanExpand] = useState(false)
+  const [captions, setCaptions] = useState(false)
 
   useEffect(() => {
     const player = video.current
@@ -30,11 +40,15 @@ export function PreviewControls({ video, playing, onToggle, onSeek }: PreviewCon
     const updateControls = () => {
       player.controls = document.fullscreenElement === player
     }
+    const updateCaptions = () => setCaptions(player.textTracks[0]?.mode === 'showing')
     updateDuration()
+    updateCaptions()
+    player.textTracks.addEventListener('change', updateCaptions)
     player.addEventListener('durationchange', updateDuration)
     player.addEventListener('timeupdate', updateTime)
     player.addEventListener('fullscreenchange', updateControls)
     return () => {
+      player.textTracks.removeEventListener('change', updateCaptions)
       player.removeEventListener('durationchange', updateDuration)
       player.removeEventListener('timeupdate', updateTime)
       player.removeEventListener('fullscreenchange', updateControls)
@@ -80,6 +94,35 @@ export function PreviewControls({ video, playing, onToggle, onSeek }: PreviewCon
         }}
       />
       <span aria-hidden="true">{duration ? clock(Math.ceil(duration - time)) : '–:––'}</span>
+      {onSound && (
+        <>
+          <button type="button" className="memo-sound" onClick={onSound}>
+            <span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 18 18"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              >
+                <path d="M2 8v2m3.5-5v8M9 2v14m3.5-10v6M16 8v2" />
+              </svg>
+              {muted ? 'Hear memo' : 'Mute'}
+            </span>
+          </button>
+          <button
+            type="button"
+            aria-label="Captions"
+            aria-pressed={captions}
+            onClick={() => toggleCaptions(video.current)}
+          >
+            <span className="caption-icon" aria-hidden="true">CC</span>
+          </button>
+        </>
+      )}
       {canExpand && (
         <button type="button" aria-label="Full screen" onClick={expand}>
           <svg

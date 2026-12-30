@@ -1,0 +1,77 @@
+/* The moving edge stays on the baseline for a single line. Give italics room to overhang. */
+@keyframes uncover-text {
+  from {
+    translate: 0 min(100%, 1.15em);
+    clip-path: inset(0 -0.2em 100%);
+  }
+  to {
+    translate: 0 0;
+    clip-path: inset(0 -0.2em 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --text-in: uncover-text 500ms cubic-bezier(0.22, 0.75, 0.24, 1) backwards;
+    --title-in: uncover-text 740ms cubic-bezier(0.18, 0.76, 0.18, 1) backwards;
+  }
+
+  /* Keep the hit areas in place while the navigation labels move. */
+  .site-header nav span { animation: var(--text-in) 80ms; }
+  .site-header nav > :nth-child(2) span { animation-delay: 120ms; }
+  .site-header nav > :nth-child(3) span { animation-delay: 160ms; }
+  .site-header nav > :nth-child(4) span { animation-delay: 200ms; }
+
+  .hero h1 span { animation: var(--title-in) 75ms; }
+  .hero h1 span:nth-child(2) { animation-delay: 165ms; }
+  .hero-meta p { animation: var(--text-in) 340ms; }
+  .hero-meta a { animation: var(--text-in) 410ms; }
+  .keyhole-button span { animation: var(--text-in) 480ms; }
+
+  /* Start just behind the expanding keyhole or the next panel's wipe. */
+  .project:not([data-revealed='false']) {
+    .project-index { animation: var(--text-in) 140ms; }
+    .detail-copy h2 { animation: var(--title-in) 245ms; }
+    .detail-copy h3 { animation: var(--text-in) 335ms; }
+    .detail-copy p { animation: var(--text-in) 400ms; }
+    .detail-bottom > * { animation: var(--text-in) 475ms; }
+  }
+
+  .project[data-revealed='false'] .project-index,
+  .detail-art[data-revealed='false'] :is(.browser-bar, .preview-controls) span,
+  .site-footer[data-revealed='false']:not(:focus-within) > * {
+    clip-path: inset(0 0 100%);
+  }
+
+  .detail-art:not([data-revealed='false']) {
+    .browser-bar span { animation: var(--text-in) 180ms; }
+    .preview-controls span { animation: var(--text-in) 280ms; }
+  }
+
+  .modal-header .eyebrow { animation: var(--text-in) 80ms; }
+  .contact h2 { animation: var(--title-in) 120ms; }
+  .contact a { animation: var(--text-in) 185ms; }
+  .contact a + a { animation-delay: 250ms; }
+  .about h1 { animation: var(--title-in); }
+  .about p { animation: var(--text-in) 140ms; }
+  .about p + p { animation-delay: 220ms; }
+  .about-portrait { animation: reveal-work 750ms ease-out; }
+
+  .site-footer:not([data-revealed='false']) {
+    dt { animation: var(--text-in); }
+    dd { animation: var(--text-in) 70ms; }
+    h2 { animation: var(--text-in) 130ms; }
+    .footer-note p, a, button { animation: var(--text-in) 190ms; }
+    .footer-note small {
+      display: inline-block;
+      animation: var(--text-in) 250ms;
+    }
+  }
+
+  /* A keyboard visitor may reach a control before its delay has elapsed. */
+  :is(a, button):focus-visible,
+  :is(a, button):focus-visible > span {
+    translate: none !important;
+    clip-path: none !important;
+  }
+}

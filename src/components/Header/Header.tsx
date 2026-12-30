@@ -1,29 +1,16 @@
-import { profile, profilePages, type ProfilePage } from '../../content/portfolio'
+import { profile } from '../../content/portfolio'
+import { Navigation, type NavigationProps } from '../Navigation/Navigation'
+import { Signature } from '../Signature/Signature'
 import './Header.css'
 
-export function Header({ onSelect }: { onSelect: (page: ProfilePage) => void }) {
+export function Header({ plainMark, ...navigation }: NavigationProps & { plainMark: boolean }) {
   return (
     <header className="site-header">
       <div className="header-inner page-width">
         <a className="brand" href="#top" aria-label={`${profile.name} home`}>
-          <span className="brand-mark display-type">AM</span>
-          <span className="brand-name">{profile.name}</span>
+          <Signature plain={plainMark} />
         </a>
-        <nav aria-label="Main">
-          <a className="text-link" href="#work" aria-current="page">
-            Work
-          </a>
-          {profilePages.map((page) => (
-            <button
-              key={page}
-              className="text-link"
-              onClick={() => onSelect(page)}
-              aria-haspopup="dialog"
-            >
-              {page}
-            </button>
-          ))}
-        </nav>
+        <Navigation {...navigation} label="Main" />
       </div>
     </header>
   )

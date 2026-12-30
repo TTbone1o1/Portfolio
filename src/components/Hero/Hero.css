@@ -7,31 +7,26 @@
 }
 
 .hero h1 {
-  margin-left: -0.04em;
-  font-size: 15.7cqw;
-  line-height: 1;
-  letter-spacing: -0.054em;
-  word-spacing: 0.074em;
+  display: flex;
+  gap: 0.25em;
+  margin-left: -0.036em;
+  font-size: 12.5cqw;
+  line-height: 0.99;
+  letter-spacing: -0.038em;
   text-transform: uppercase;
-  white-space: nowrap;
 }
 
 .hero-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-block: 0.45cqw;
-  margin-bottom: 0.25cqw;
+  padding-block: 0.55cqw;
 }
 
 .hero-meta p {
-  font-size: clamp(1rem, 1.64cqw, 1.625rem);
+  font-size: clamp(1rem, 1.68cqw, 1.6875rem);
   font-weight: 500;
   letter-spacing: -0.025em;
-}
-
-.hero-meta p span {
-  margin-inline: 0.44em;
 }
 
 .hero-meta a {
@@ -54,6 +49,66 @@
   transform: translateY(4px);
 }
 
+/* A quieter, centered wordmark with a standalone @. */
+[data-intro='type'] .hero {
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1cqw;
+  border: none;
+}
+
+[data-intro='type'] .hero h1 {
+  font: 560 10.8cqw/1 Inter, sans-serif;
+  text-transform: none;
+  letter-spacing: -0.064em;
+}
+
+[data-intro='type'] .hero-meta {
+  flex-direction: column;
+  gap: 1.75em;
+  color: #b9b9bf;
+}
+
+[data-intro='type'] .hero-meta a {
+  color: white;
+}
+
+/* An asymmetric cover with the name stacked opposite the role. */
+@media (min-width: 701px) and (min-height: 501px) {
+  [data-intro='studio'] {
+    --hero-height: clamp(180px, 23.5vw, 426px);
+  }
+}
+
+[data-intro='studio'] .hero {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 2.5cqw;
+}
+
+[data-intro='studio'] .hero h1 {
+  flex-direction: column;
+  gap: 0;
+  text-transform: none;
+  font-size: 10.5cqw;
+  line-height: 0.9;
+}
+
+[data-intro='studio'] .hero-meta {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2.5cqw;
+  width: 34%;
+}
+
+[data-intro='studio'] .hero-meta p {
+  max-width: 11.5em;
+  font-size: 2.7cqw;
+  letter-spacing: -0.05em;
+  line-height: 1.12;
+}
+
 @media (max-width: 700px) and (min-height: 501px), (max-width: 500px) {
   .hero {
     padding-block: 6cqw 14px;
@@ -61,13 +116,10 @@
   }
 
   .hero h1 {
-    font-size: 28.4cqw;
-    word-spacing: 0.11em;
-    line-height: 0.89;
-  }
-
-  .hero h1 span {
-    display: block;
+    flex-direction: column;
+    gap: 0;
+    font-size: 18.5cqw;
+    line-height: 0.91;
   }
 
   .hero-meta {
@@ -86,5 +138,67 @@
 
   .hero-meta svg {
     margin-left: auto;
+  }
+
+  [data-intro='type'] .hero {
+    justify-content: center;
+    gap: 4cqw;
+  }
+
+  [data-intro='type'] .hero h1 {
+    flex-direction: row;
+    gap: 0.2em;
+    font-size: 15.5cqw;
+  }
+
+  [data-intro='type'] .hero-meta {
+    align-items: center;
+  }
+
+  [data-intro='studio'] .hero {
+    flex-direction: column;
+    align-items: stretch;
+    padding-block: 7cqw 14px;
+  }
+
+  [data-intro='studio'] .hero h1 {
+    font-size: 22cqw;
+  }
+
+  [data-intro='studio'] .hero-meta {
+    width: auto;
+    align-items: stretch;
+    gap: 5cqw;
+  }
+
+  [data-intro='studio'] .hero-meta p {
+    max-width: none;
+    font-size: 5cqw;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero h1 {
+    font-size: min(11cqw, 20svh);
+  }
+
+  [data-intro='studio'] .hero {
+    padding-block: 0;
+  }
+
+  [data-intro='studio'] .hero h1 {
+    font-size: 8.5cqw;
+  }
+
+  [data-intro='type'] .hero {
+    justify-content: center;
+  }
+
+  [data-intro='type'] .hero h1 {
+    font-size: min(8cqw, 13svh);
+  }
+
+  [data-intro='type'] .hero-meta {
+    gap: 0.6em;
   }
 }
