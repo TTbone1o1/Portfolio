@@ -6,7 +6,6 @@
   color: transparent;
   height: 0.7275em;
   outline-color: white;
-  filter: drop-shadow(0 0 calc(var(--unlock, 0) * 0.085em) rgb(255 192 58 / var(--unlock, 0)));
 }
 
 .keyhole-button svg {
@@ -20,10 +19,6 @@
 [data-intro='type'] .keyhole-button,
 [data-intro='studio'] .keyhole-button {
   height: 0.55em;
-}
-
-.keyhole-shape {
-  fill: color-mix(in srgb, white, #ffd34c calc(var(--unlock, 0) * 100%));
 }
 
 /* Aim at the visible silhouette with a mouse. Keep the full tap target on touch. */

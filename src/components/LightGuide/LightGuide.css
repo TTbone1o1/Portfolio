@@ -4,157 +4,32 @@
   z-index: 1;
   pointer-events: none;
   user-select: none;
-  overflow: hidden;
-  --glow: #ffdb86;
-}
-
-.light-hint,
-.light-trail {
   opacity: 0;
   visibility: hidden;
-  transition: opacity 380ms ease-out, visibility 0s 380ms;
+  transition: opacity 280ms ease-out, visibility 0s 280ms;
 }
 
-[data-guiding] .light-hint,
-[data-guiding] .light-trail {
-  visibility: visible;
-  opacity: var(--strength, 1);
-  transition: opacity 720ms ease-in-out, visibility 0s;
-}
-
-[data-guiding][data-closer] :is(.light-hint, .light-trail) {
-  transition-duration: 185ms;
-}
-
-.light-hint {
-  position: absolute;
-  top: 24%;
-  left: 50%;
-  translate: -50% -50%;
-  white-space: nowrap;
-  font: italic clamp(30px, min(4vw, 9svh), 68px)/1.15 Baskerville, 'Times New Roman', serif;
-  letter-spacing: -0.035em;
-  color: #fffef5;
-}
-
-[data-below] .light-hint { top: 74%; }
-
-/* A white core turns in a soft pool of light, then diffuses into the words. */
-.light-seed {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  opacity: 0;
-  width: 0.58em;
-  height: 0.94em;
-  border-radius: 50%;
-  background: white;
-  box-shadow:
-    0 0 0.065em 0.04em #fff,
-    0 0 0.2em 0.13em #fbffe5ee,
-    0 0 0.5em 0.3em #ffffe3a6,
-    0 0 1.3em 0.68em #f3f6ce57,
-    0 0 2.6em 1.4em #f9f8d821;
-}
-
-.light-words {
+.light-guide canvas {
   display: block;
-  text-shadow: 0 0 0.05em #fffde6c4, 0 0 0.28em #fff7c88c, 0 0 0.8em #fff6bc66;
-}
-
-.light-words::before {
-  content: '';
-  position: absolute;
-  inset: -160% -45%;
-  background: radial-gradient(ellipse, #fffed439, #fffdcc12 36%, transparent 70%);
-  z-index: -1;
-}
-
-[data-bloom] .light-seed {
-  animation: kindle 1.55s ease-in-out both;
-}
-
-[data-bloom] .light-words {
-  animation: emerge 1.85s cubic-bezier(0.35, 0, 0.27, 1) both;
-}
-
-@keyframes kindle {
-  0% { opacity: 0; transform: scale(0.08, 0.33); }
-  27% { opacity: 0.94; transform: rotate(11deg) scale(0.88, 0.93); }
-  42% { opacity: 1; transform: rotate(-9deg) scale(0.65, 1); }
-  55% { opacity: 0.9; transform: rotate(-4deg) scale(1.22, 1.15); filter: blur(0.045em); }
-  100% { opacity: 0; transform: scale(4, 0.7); filter: blur(0.44em); }
-}
-
-@keyframes emerge {
-  0%, 26% { opacity: 0; filter: blur(0.19em); transform: scale(0.95); }
-  68% { opacity: 0.78; filter: blur(0.036em); }
-  100% { opacity: 1; filter: blur(0); transform: scale(1); }
-}
-
-.light-trail,
-.light-trail canvas {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
 }
 
-[data-guiding] .light-trail {
-  transition-duration: 340ms;
+.light-guide[data-guiding] {
+  visibility: visible;
+  opacity: var(--strength, 1);
+  transition: opacity 200ms ease-out, visibility 0s;
 }
 
-.light-beacon,
-.unlock-flare {
-  position: absolute;
-  left: var(--lock-x);
-  top: var(--lock-y);
-  translate: -50% -50%;
-  width: clamp(90px, 12vw, 220px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, #fffde8 4%, #ffebadad 28%, #ffc95c38 54%, transparent);
-}
-
-[data-guiding] .light-beacon {
-  animation: beckon 2.15s ease-in-out infinite;
-}
-
-@keyframes beckon {
-  0%, 30%, 100% { scale: 0.82; opacity: 0.55; }
-  66% { scale: 1.14; opacity: 1; }
-}
-
-.unlock-flare::before,
-.unlock-flare::after {
-  content: '';
-  position: absolute;
-  inset: 48% -50%;
-  background: radial-gradient(ellipse, white 10%, #fff3b4 28%, transparent 71%);
-  filter: drop-shadow(0 0 5px var(--glow));
-}
-
-.unlock-flare {
-  width: min(70vw, 72svh);
-  opacity: var(--flash, 0);
-  scale: calc(0.18 + 0.82 * var(--flash, 0));
-}
-
-.unlock-flare::before { inset: 49.2% -76%; }
-.unlock-flare::after { inset: 49.5% 5%; rotate: -67deg; }
-
-.unlock-flare span {
-  position: absolute;
-  inset: -48%;
-  background: repeating-conic-gradient(from 20deg, #fff6ce99, transparent 2deg 8deg, #ffe8a457 9deg, transparent 12deg 20deg);
-  mask-image: radial-gradient(closest-side, black, transparent 90%);
-  filter: blur(5px);
-  rotate: calc(var(--flash) * 8deg);
+.light-guide[data-shining] {
+  visibility: visible;
+  opacity: 1;
+  mix-blend-mode: screen;
+  transition: none;
 }
 
 @media (forced-colors: active) {
-  .light-hint { color: CanvasText; }
-  .light-seed, .light-trail canvas { display: none; }
-  .light-beacon { border: 2px solid Highlight; }
+  .entrance-stage:has([data-guiding]) .keyhole-button {
+    outline: 2px solid Highlight;
+  }
 }

@@ -121,6 +121,10 @@ export function animateKey(key: HTMLElement, motion: MediaQueryList, signal: Abo
   })
 
   return (next: KeyPose) => {
+    // The metal catches the light as the guard turns past the bright rim.
+    if (next.turn || pose.turn) {
+      key.style.setProperty('--exposure', String(1 + next.turn * (0.25 + next.fade * 0.55)))
+    }
     // Only a deliberate unlock directs the pointer into the keyhole. Ordinary
     // wheel and trackpad gestures rock the blade wherever the user holds it.
     if (!next.unlocking && pointer && !motion.matches) {

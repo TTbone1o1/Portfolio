@@ -1,10 +1,6 @@
+import { smoothstep } from '../../smoothstep'
 import { animateKey, restingKey } from '../KeyCursor/animateKey'
 import { bindLock } from './bindLock'
-
-function smooth(start: number, end: number, progress: number) {
-  const t = Math.max(0, Math.min(1, (progress - start) / (end - start)))
-  return t * t * (3 - 2 * t)
-}
 
 // One scroll track drives the key, name and live project in both directions.
 export function animateKeyhole(entrance: HTMLDivElement, key: HTMLDivElement) {
@@ -21,7 +17,7 @@ export function animateKeyhole(entrance: HTMLDivElement, key: HTMLDivElement) {
   const controller = new AbortController()
   const { signal } = controller
   const placeKey = animateKey(key, motion, signal)
-  const setLock = bindLock(stage, unlock, signal)
+  const setLock = bindLock(stage, hole, unlock, signal)
 
   let frame = 0
   let autoScroll = 0
@@ -63,36 +59,34 @@ export function animateKeyhole(entrance: HTMLDivElement, key: HTMLDivElement) {
 
     stage.toggleAttribute('data-open', p === 1)
     const zoom = p * (0.64 + 0.36 * p)
-    const center = smooth(0, 0.55, zoom)
+    const center = smoothstep(0, 0.55, zoom)
     const cx = x + (width / 2 - x) * center
-    const cy = y + (height * (0.4 + 0.1 * smooth(0.55, 1, zoom)) - y) * center
-    const initial = radius * (1 + 0.32 * smooth(0, 0.3, p))
+    const cy = y + (height * (0.4 + 0.1 * smoothstep(0.55, 1, zoom)) - y) * center
+    const initial = radius * (1 + 0.32 * smoothstep(0, 0.3, p))
     const r = initial + (Math.hypot(width, height) / 2 - initial) * zoom ** 3
 
     // Seat the key in the circle, turn it, then pass through the opening.
-    const align = smooth(0, 0.125, p)
-    const turn = smooth(0.125, 0.35, p)
-    const fade = autoScroll ? smooth(0.35, 0.495, p) * (1 - smooth(0.55, 0.8, p)) : 0
-    const flash = autoScroll ? smooth(0.23, 0.36, p) * (1 - smooth(0.36, 0.55, p)) : 0
-    setLock(state, cx, cy + top, flash)
+    const align = smoothstep(0, 0.125, p)
+    const turn = smoothstep(0.125, 0.35, p)
+    const fade = autoScroll ? smoothstep(0.35, 0.495, p) * (1 - smoothstep(0.55, 0.8, p)) : 0
+    setLock(state, cx, cy + top, r, autoScroll ? p : 0)
     const inserting = !!autoScroll && p < 0.55
     placeKey({
       center: { x: cx, y: cy + top },
       approach: inserting ? align : 0,
       turn: inserting ? turn : 0,
       fade,
-      size: 1 - (1 - restingKey.size) * smooth(0.4, 0.75, p),
+      size: 1 - (1 - restingKey.size) * smoothstep(0.4, 0.75, p),
       scroll: p * height, unlocking: !!autoScroll,
     })
-    title.style.setProperty('--unlock', String(inserting ? turn * (1 - fade) : 0))
     cue.style.opacity = String(1 - align)
     cue.style.visibility = align === 1 ? 'hidden' : ''
-    title.style.setProperty('--ink', String(1 - smooth(0.27, 0.52, zoom)))
+    title.style.setProperty('--ink', String(1 - smoothstep(0.12, 0.36, zoom)))
     title.style.opacity = zoom < 0.58 ? '1' : '0'
     title.style.transform = zoom < 0.58 ? `translate(${cx - x}px, ${cy - y}px) scale(${r / radius})` : ''
     clip.setAttribute('transform', `translate(${cx} ${cy}) scale(${r})`)
-    project.style.setProperty('--reveal', String(smooth(0.41, 0.58, zoom)))
-    project.style.setProperty('--peek', String(1 - smooth(0.56, 0.94, zoom)))
+    project.style.setProperty('--reveal', String(smoothstep(0.41, 0.58, zoom)))
+    project.style.setProperty('--peek', String(1 - smoothstep(0.56, 0.94, zoom)))
   }
 
   function cancelScroll() {
@@ -117,8 +111,8 @@ export function animateKeyhole(entrance: HTMLDivElement, key: HTMLDivElement) {
     const start = window.scrollY
     const began = performance.now()
     function advance(now: number) {
-      const t = Math.min(1, Math.max(0, now - began) / (1470 * (1 - start / height)))
-      const progress = 0.32 * Math.min(1, t / 0.46) + 0.68 * smooth(0.42, 1, t)
+      const t = Math.min(1, Math.max(0, now - began) / (1720 * (1 - start / height)))
+      const progress = 0.32 * Math.min(1, t / 0.46) + 0.68 * smoothstep(0.42, 1, t)
       window.scrollTo({ top: start + (height - start) * progress, behavior: 'instant' })
       if (t < 1) {
         autoScroll = requestAnimationFrame(advance)
@@ -163,7 +157,6 @@ export function animateKeyhole(entrance: HTMLDivElement, key: HTMLDivElement) {
       cancelScroll()
       stage.removeAttribute('data-open')
       title.style.removeProperty('--ink')
-      title.style.removeProperty('--unlock')
       cue.style.visibility = ''
       cue.style.opacity = title.style.opacity = ''
     }

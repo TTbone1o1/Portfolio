@@ -4,10 +4,10 @@ type LockState = 'locked' | 'opening' | 'open'
 
 // Keep the first gesture local to the lock. Once open, scrolling is native
 // again until the visitor returns all the way to the beginning.
-export function bindLock(stage: HTMLElement, unlock: () => void, signal: AbortSignal) {
+export function bindLock(stage: HTMLElement, hole: SVGPathElement, unlock: () => void, signal: AbortSignal) {
   const button = stage.querySelector<HTMLElement>('.keyhole-button')!
   const cue = stage.querySelector<HTMLElement>('.scroll-cue')!
-  const light = createLightGuide(stage.querySelector<HTMLElement>('.light-guide')!, signal)
+  const light = createLightGuide(stage.querySelector<HTMLElement>('.light-guide')!, hole, signal)
   let state: LockState = 'open'
   let touch: { x: number, y: number, onLock: boolean } | undefined
 
@@ -67,7 +67,7 @@ export function bindLock(stage: HTMLElement, unlock: () => void, signal: AbortSi
     }
   }, { signal })
 
-  return (next: LockState, cx: number, cy: number, flash = 0) => {
+  return (next: LockState, cx: number, cy: number, radius = 0, progress = 0) => {
     if (next !== state) {
       light.hide()
       touch = undefined
@@ -80,6 +80,6 @@ export function bindLock(stage: HTMLElement, unlock: () => void, signal: AbortSi
         window.addEventListener('wheel', scroll, { signal, passive: false })
       }
     }
-    light.position(cx, cy, flash)
+    light.position(cx, cy, radius, progress)
   }
 }

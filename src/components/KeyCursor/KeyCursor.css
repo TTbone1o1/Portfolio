@@ -12,7 +12,7 @@
   visibility: hidden;
   opacity: var(--key-opacity, 0);
   transition: opacity 120ms ease;
-  filter: drop-shadow(0 2px 1px #230d0073) drop-shadow(0 6px 8px #14080042);
+  filter: brightness(var(--exposure, 1)) drop-shadow(0 2px 1px #230d0073) drop-shadow(0 6px 8px #14080042);
 }
 
 .cursor-key[data-visible]:has([data-ready]) {
