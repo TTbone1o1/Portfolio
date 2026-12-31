@@ -24,8 +24,7 @@
 
   .hero h1 > span { animation: uncover-name 740ms cubic-bezier(0.18, 0.76, 0.18, 1) 75ms backwards; }
   .hero h1 > span:nth-child(2) { animation-delay: 165ms; }
-  .hero-meta p { animation: var(--text-in) 340ms; }
-  .hero-meta a { animation: var(--text-in) 410ms; }
+  .scroll-cue { animation: var(--text-in) 410ms; }
 
   /* Start just behind the expanding keyhole or the next panel's wipe. */
   .project:not([data-revealed='false']) {

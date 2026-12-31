@@ -1,11 +1,12 @@
 import { formatCount, projects } from '../../content/portfolio'
 import { revealOnView } from '../../revealOnView'
-import { Hero, type IntroDesign } from '../Hero/Hero'
+import { Hero } from '../Hero/Hero'
+import { KeyCursor } from '../KeyCursor/KeyCursor'
 import { animateKeyhole } from '../Keyhole/animateKeyhole'
 import { ProjectDetails } from '../ProjectDetails/ProjectDetails'
 import './ProjectList.css'
 
-export function ProjectList({ design }: { design: IntroDesign }) {
+export function ProjectList() {
   const [first, ...rest] = projects.map((project, index) => (
     <article
       key={project.id}
@@ -25,8 +26,9 @@ export function ProjectList({ design }: { design: IntroDesign }) {
     <section id="work" className="project-list" aria-label="Selected work">
       <div className="entrance" ref={animateKeyhole}>
         <div className="entrance-stage">
-          <Hero design={design} />
+          <Hero />
           {first}
+          <KeyCursor />
         </div>
       </div>
       {rest}

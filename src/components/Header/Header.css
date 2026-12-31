@@ -3,6 +3,7 @@
   top: 0;
   z-index: 2;
   background: black;
+  transition: opacity 250ms ease;
 }
 
 .header-inner {
@@ -46,4 +47,10 @@
   .site-header .navigation {
     gap: 3cqw;
   }
+}
+
+/* Reserve the header's space so revealing navigation never shifts the project. */
+.portfolio:has(main > :not([hidden]) .entrance-stage:not([data-nav])) .site-header {
+  opacity: 0;
+  visibility: hidden;
 }

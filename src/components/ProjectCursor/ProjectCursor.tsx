@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { projectIconPath, projects } from '../../content/portfolio'
-import { KeyCursor } from '../KeyCursor/KeyCursor'
 import crochetHats from './crochet-hats.webp'
 import './ProjectCursor.css'
 
@@ -65,10 +64,6 @@ export function ProjectCursor({ isAbout, dialogOpen }: ProjectCursorProps) {
       portrait = null
 
       const control = target?.closest('button, input, a')
-      if (target?.closest('.hero') && (!control || control.matches('.keyhole-button'))) {
-        setActive('key')
-        return
-      }
 
       // Keep the small, precise square over navigation and playback controls.
       const panel = target?.closest<HTMLElement>('[data-cursor-app]')
@@ -115,7 +110,6 @@ export function ProjectCursor({ isAbout, dialogOpen }: ProjectCursorProps) {
   return createPortal(
     <>
       <span className="cursor-square" />
-      {!dialogOpen && active === 'key' && <KeyCursor />}
       {(isAbout ? hats : apps).map(icon => (
         <img
           key={icon.id}

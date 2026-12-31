@@ -50,7 +50,7 @@ export default function App() {
         <main>
           {/* Keep the project and playback state while visiting About. */}
           <div hidden={isAbout}>
-            <ProjectList design={design} />
+            <ProjectList />
           </div>
           {isAbout && <About />}
         </main>
