@@ -48,3 +48,28 @@
 @media (forced-colors: active) {
   .cursor-key { display: none; }
 }
+
+.cursor-key[data-lit] {
+  filter: brightness(var(--exposure, 1.06)) drop-shadow(0 2px 2px #180c0385) drop-shadow(0 0 10px #ffe4a54a);
+}
+
+/* Clip the moving reflection to the same frame as the metal. */
+.cursor-key[data-lit] .key-views:has([data-ready])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  mask-image: url('./key.webp');
+  mask-size: 800% 800%;
+  mask-position: inherit;
+  background: linear-gradient(158deg, transparent 42%, #fff7cd44 47%, white 50%, #fff3c650 53%, transparent 58%) 0 0 / 100% 300%;
+  animation: polish 840ms 40ms cubic-bezier(.26,.46,.44,1) reverse both;
+}
+
+.cursor-key[data-turning] .key-views:has([data-ready])::after {
+  animation: polish 680ms ease-out both;
+}
+
+@keyframes polish {
+  from { background-position-y: 100%; }
+  to { background-position-y: 0%; }
+}

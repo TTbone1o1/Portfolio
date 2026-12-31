@@ -1,6 +1,6 @@
 # Abraham May’s portfolio
 
-A React and TypeScript portfolio built with Vite and pnpm. Fonts and project recordings are local. A full-height keyhole replaces the final A in Abraham. Place the tip of the gold key on the keyhole and scroll down to unlock the work. Scrolling elsewhere or pressing the arrow reveals a trail of light to the lock. Scrolling back to the top resets the entrance.
+A React and TypeScript portfolio built with Vite and pnpm. Fonts and project recordings are local. Tap the first A in Abraham to cycle through five typefaces. The gold key casts a beam toward the keyhole in place of the final A. Click, tap or scroll over the keyhole to unlock the work. Scrolling back to the top resets the entrance.
 
 ## Development
 
@@ -13,7 +13,7 @@ pnpm dev
 
 Run `pnpm lint` and `pnpm build` to check the code and create the production site in `dist/`. Use `pnpm preview` to inspect the build.
 
-The intro centers the name in capitals above a down arrow. The header appears as the projects come into view. Open `/?intro=type` for mixed case and a plain @ in the header, or `/?intro=studio` for a stacked name.
+The intro starts in Inter. The other choices are Cinzel, Anton, Bodoni Moda and Orbitron. The header appears as the projects come into view. Open `/?intro=type` for mixed case and a plain @ in the header, or `/?intro=studio` for a stacked name.
 
 ## Updating content
 
@@ -46,6 +46,8 @@ Test play, pause, seeking, full screen and the Crosi link. Videos pause offscree
 
 On Bubblr, select **Hear memo** midway through the silent loop. The blob should move with the recording from its first word. The sun should dissolve into the Dynamic Island before the app returns to listening. Check that **CC** toggles the captions, then scroll away during playback and return to verify that sound stays off.
 
-Wave the mouse through the keyhole. The tip should follow the pointer across it. The chain and charm should trail the grip, swing past it and settle vertically. Scroll down away from the keyhole. The name should stay centered while a stream of gold sparkles leads directly from the tip to the keyhole. The trail should fade as the tip nears the lock. Scroll over the lock and watch light travel around the rim as the key turns. Sparks should drift outward as the opening expands. Repeated wheel events should not interrupt the reveal. With reduced motion, the key and chain should stay at their resting angles.
+On arrival a highlight should pass over the key and a beam should travel to the lock. Move the mouse across the name. The light should stay attached to the tip and the chain should swing and settle. Tap the first A five times and check that the beam meets the lock for each font. Scrolling away from the lock should brighten the beam and keep the name centered.
+
+Scroll over the lock to seat and turn the key. Light should fill the screen over three seconds, hold at white briefly, then bring Pixme into focus. Repeated wheel events should not interrupt the reveal. With reduced motion, the light stays steady and the keyhole leads directly to the work.
 
 Hold the mouse still over the project text and scroll. Each iOS project should show its own icon. The smaller key should return over Crosi, controls and navigation. Touch and forced colors keep native pointer behavior.

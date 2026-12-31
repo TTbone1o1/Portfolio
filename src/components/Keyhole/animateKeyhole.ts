@@ -1,8 +1,15 @@
 import { smoothstep } from '../../smoothstep'
 import { animateKey, restingKey } from '../KeyCursor/animateKey'
+import { createLightGuide } from '../LightGuide/createLightGuide'
 import { bindLock } from './bindLock'
 
-// One scroll track drives the key, name and live project in both directions.
+// Seconds from the gesture. Scroll under the white frame so that neither the
+// project's initial paint nor the hand-off to native scrolling is visible.
+const ignition = 0.7
+const white = ignition + 3
+const reveal = white + 0.2
+const duration = reveal + 1
+
 export function animateKeyhole(entrance: HTMLDivElement, key: HTMLDivElement) {
   const hole = entrance.querySelector<SVGPathElement>('.keyhole-shape')
   if (!hole) return
@@ -10,17 +17,17 @@ export function animateKeyhole(entrance: HTMLDivElement, key: HTMLDivElement) {
   const stage = entrance.querySelector<HTMLElement>('.entrance-stage')!
   const hero = stage.querySelector<HTMLElement>('.hero')!
   const title = hero.querySelector('h1')!
-  const cue = hero.querySelector<HTMLElement>('.scroll-cue')!
   const clip = title.querySelector<SVGPathElement>('#keyhole-clip path')!
   const project = stage.querySelector<HTMLElement>('.project')!
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const controller = new AbortController()
   const { signal } = controller
-  const placeKey = animateKey(key, motion, signal)
-  const setLock = bindLock(stage, hole, unlock, signal)
+  const light = createLightGuide(stage.querySelector<HTMLElement>('.light-guide')!, motion)
+  const placeKey = animateKey(key, motion, signal, light.draw)
+  const setLock = bindLock(stage, unlock, light.hint, signal)
 
   let frame = 0
-  let autoScroll = 0
+  let began: number | undefined
   let previous = -1
   let lastFrame = 0
   let width = 0
@@ -30,18 +37,61 @@ export function animateKeyhole(entrance: HTMLDivElement, key: HTMLDivElement) {
   let y = 0
   let radius = 0
 
+  function lantern() {
+    const viewport = height + top
+    return {
+      center: { x, y: y + top },
+      idle: { x: Math.max(width * 0.29, Math.min(width * 0.45, 195)), y: viewport * 0.16 },
+      radius,
+      size: Math.min(1.18, viewport / 650, width / 320),
+    }
+  }
+
+  function opening(seconds: number) {
+    const progress = smoothstep(white - 0.12, reveal, seconds)
+    const focus = smoothstep(reveal, duration, seconds)
+    const lightTime = Math.max(0, (seconds - ignition) / (white - ignition))
+    if (progress && window.scrollY !== Math.round(height)) {
+      window.scrollTo({ top: height * progress, behavior: 'instant' })
+    }
+
+    stage.toggleAttribute('data-presenting', seconds >= white)
+    stage.toggleAttribute('data-nav', seconds > reveal + 0.15)
+    title.style.setProperty('--ink', String(1 - smoothstep(ignition, white - 0.5, seconds)))
+    project.style.setProperty('--focus', String(focus))
+    const start = lantern()
+    placeKey({
+      ...start,
+      approach: smoothstep(0, 0.34, seconds) * (1 - progress),
+      turn: smoothstep(0.33, 1.04, seconds) * (1 - progress),
+      fade: smoothstep(1.03, 1.58, seconds) * (1 - focus),
+      size: start.size + (restingKey.size - start.size) * progress,
+      scroll: progress * height,
+      unlock: { lightTime, focus },
+    })
+  }
+
   function update(now = performance.now()) {
     frame = 0
     if (!radius) return
+    if (began !== undefined) {
+      const seconds = (now - began) / 1000
+      if (seconds < duration) {
+        opening(seconds)
+        frame = requestAnimationFrame(update)
+        return
+      }
+      began = undefined
+      previous = -1
+      window.scrollTo({ top: height, behavior: 'instant' })
+      if (location.hash !== '#work') location.hash = 'work'
+    }
 
-    // Allow for rounding of the anchor's fractional scroll position.
+    // Scrubbing back up through the opening stays tied to native scrolling.
     const target = Math.min(1, Math.max(0, window.scrollY / (height - 1)))
-    if (target === previous && !autoScroll) return
-    const state = autoScroll ? 'opening' : target === 0 ? 'locked' : 'open'
-    // Soften individual wheel steps without delaying the actual page scroll,
-    // explicit navigation or a jump past the intro.
+    if (target === previous) return
     let p = target
-    if (!motion.matches && !autoScroll && previous >= 0 && target < 1 &&
+    if (!motion.matches && previous >= 0 && target > 0 && target < 1 &&
         Math.abs(target - previous) > 0.001) {
       const dt = Math.max(0, Math.min(32, now - lastFrame))
       p = previous + (target - previous) * (1 - Math.exp(-dt / 55))
@@ -50,37 +100,25 @@ export function animateKeyhole(entrance: HTMLDivElement, key: HTMLDivElement) {
     lastFrame = now
     previous = p
     stage.toggleAttribute('data-nav', p >= 0.65)
-
-    if (motion.matches) {
-      setLock(state, x, y + top)
-      placeKey(p > 0 ? restingKey : { ...restingKey, size: 1 })
-      return
-    }
-
+    stage.removeAttribute('data-presenting')
     stage.toggleAttribute('data-open', p === 1)
+    setLock(p === 0 ? 'locked' : 'open')
+    if (p === 0) {
+      placeKey({ ...restingKey, ...lantern() })
+    } else {
+      placeKey({
+        ...restingKey, scroll: p * height,
+        size: motion.matches ? restingKey.size : 1 - (1 - restingKey.size) * smoothstep(0.4, 0.75, p),
+      })
+    }
+    if (motion.matches) return
+
     const zoom = p * (0.64 + 0.36 * p)
     const center = smoothstep(0, 0.55, zoom)
     const cx = x + (width / 2 - x) * center
     const cy = y + (height * (0.4 + 0.1 * smoothstep(0.55, 1, zoom)) - y) * center
     const initial = radius * (1 + 0.32 * smoothstep(0, 0.3, p))
     const r = initial + (Math.hypot(width, height) / 2 - initial) * zoom ** 3
-
-    // Seat the key in the circle, turn it, then pass through the opening.
-    const align = smoothstep(0, 0.125, p)
-    const turn = smoothstep(0.125, 0.35, p)
-    const fade = autoScroll ? smoothstep(0.35, 0.495, p) * (1 - smoothstep(0.55, 0.8, p)) : 0
-    setLock(state, cx, cy + top, r, autoScroll ? p : 0)
-    const inserting = !!autoScroll && p < 0.55
-    placeKey({
-      center: { x: cx, y: cy + top },
-      approach: inserting ? align : 0,
-      turn: inserting ? turn : 0,
-      fade,
-      size: 1 - (1 - restingKey.size) * smoothstep(0.4, 0.75, p),
-      scroll: p * height, unlocking: !!autoScroll,
-    })
-    cue.style.opacity = String(1 - align)
-    cue.style.visibility = align === 1 ? 'hidden' : ''
     title.style.setProperty('--ink', String(1 - smoothstep(0.12, 0.36, zoom)))
     title.style.opacity = zoom < 0.58 ? '1' : '0'
     title.style.transform = zoom < 0.58 ? `translate(${cx - x}px, ${cy - y}px) scale(${r / radius})` : ''
@@ -90,41 +128,23 @@ export function animateKeyhole(entrance: HTMLDivElement, key: HTMLDivElement) {
   }
 
   function cancelScroll() {
-    if (!autoScroll) return
-    cancelAnimationFrame(autoScroll)
-    autoScroll = 0
+    if (began === undefined) return
+    began = undefined
     previous = -1
     onScroll()
   }
 
   function unlock() {
-    if (!radius || autoScroll) return
-    if (motion.matches) {
+    if (!radius || began !== undefined) return
+    if (motion.matches || matchMedia('(forced-colors: active)').matches || window.scrollY > 0) {
       window.scrollTo({ top: height, behavior: 'instant' })
       location.hash = 'work'
       return
     }
-
-    // Carry one gesture through the turn, including trackpad momentum.
     cancelAnimationFrame(frame)
-    frame = 0
-    const start = window.scrollY
-    const began = performance.now()
-    function advance(now: number) {
-      const t = Math.min(1, Math.max(0, now - began) / (1720 * (1 - start / height)))
-      const progress = 0.32 * Math.min(1, t / 0.46) + 0.68 * smoothstep(0.42, 1, t)
-      window.scrollTo({ top: start + (height - start) * progress, behavior: 'instant' })
-      if (t < 1) {
-        autoScroll = requestAnimationFrame(advance)
-      } else {
-        autoScroll = 0
-        previous = -1
-        if (location.hash !== '#work') location.hash = 'work'
-      }
-      update(now)
-    }
-    setLock('opening', x, y + top)
-    autoScroll = requestAnimationFrame(advance)
+    setLock('opening')
+    began = performance.now()
+    update(began)
   }
 
   function measure() {
@@ -132,39 +152,36 @@ export function animateKeyhole(entrance: HTMLDivElement, key: HTMLDivElement) {
     previous = -1
     title.style.transform = ''
     if (!hero.offsetWidth) {
-      cancelScroll()
+      began = undefined
       radius = 0
-      setLock('open', 0, 0)
+      setLock('open')
       placeKey(restingKey)
       return
     }
 
-    // Measure after fonts load or the name wraps. The mark and mask share
-    // a unit circle, so getScreenCTM gives both its center and its radius.
+    // The mark and mask share a unit circle. Keep the ray centered on it
+    // across type changes, including when the name wraps on small screens.
     const mark = hole!.getScreenCTM()
     if (!mark) return
     const bounds = stage.getBoundingClientRect()
     const name = title.getBoundingClientRect()
     width = bounds.width
     height = hero.getBoundingClientRect().height
-    // A resize can happen below the sticky stage, after it has scrolled away.
     top = motion.matches ? bounds.top + window.scrollY : parseFloat(getComputedStyle(stage).top)
     radius = mark.a
     x = mark.e - bounds.left
     y = mark.f - bounds.top
     title.style.transformOrigin = `${mark.e - name.left}px ${mark.f - name.top}px`
     if (motion.matches) {
-      cancelScroll()
-      stage.removeAttribute('data-open')
+      began = undefined
       title.style.removeProperty('--ink')
-      cue.style.visibility = ''
-      cue.style.opacity = title.style.opacity = ''
+      title.style.opacity = ''
     }
     update()
   }
 
   function onScroll() {
-    if (!frame && !autoScroll && radius) frame = requestAnimationFrame(update)
+    if (!frame && radius) frame = requestAnimationFrame(update)
   }
 
   function showFocusedProject() {
@@ -177,6 +194,8 @@ export function animateKeyhole(entrance: HTMLDivElement, key: HTMLDivElement) {
   const observer = new ResizeObserver(measure)
   observer.observe(hero)
   observer.observe(title)
+  const font = new MutationObserver(measure)
+  font.observe(hero, { attributes: true, attributeFilter: ['data-font'] })
   document.fonts.addEventListener('loadingdone', measure, { signal })
   motion.addEventListener('change', measure, { signal })
   window.addEventListener('scroll', onScroll, { signal, passive: true })
@@ -185,8 +204,8 @@ export function animateKeyhole(entrance: HTMLDivElement, key: HTMLDivElement) {
   measure()
   return () => {
     observer.disconnect()
+    font.disconnect()
     controller.abort()
-    cancelScroll()
     cancelAnimationFrame(frame)
   }
 }

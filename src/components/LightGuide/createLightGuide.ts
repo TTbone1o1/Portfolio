@@ -1,58 +1,62 @@
+import { smoothstep } from '../../smoothstep'
+import type { KeyPose } from '../KeyCursor/animateKey'
+import { lantern } from './lantern'
 import { createLightCanvas } from './lightCanvas'
-import { createSparkleTrail } from './sparkleTrail'
-import { createUnlockLight } from './unlockLight'
+import { unlockLight } from './unlockLight'
 
-export function createLightGuide(guide: HTMLElement, hole: SVGPathElement, signal: AbortSignal) {
+export function createLightGuide(guide: HTMLElement, motion: MediaQueryList) {
   const canvas = guide.querySelector('canvas')!
   let surface: ReturnType<typeof createLightCanvas>
-  let trail: ReturnType<typeof createSparkleTrail> | undefined
-  let illuminate: ReturnType<typeof createUnlockLight> | undefined
-  let timer = 0
-  let x = 0
-  let y = 0
-  let startDistance = 0
+  let arrival: number | undefined
+  let pulse = -Infinity
 
-  function hide() {
-    if (!timer) return
-    clearTimeout(timer)
-    timer = 0
-    trail?.stop()
-    guide.removeAttribute('data-guiding')
+  function hint() {
+    if (performance.now() > pulse + 1200) pulse = performance.now()
   }
 
-  function trace(px: number, py: number) {
-    if (!timer) return
-    const distance = Math.hypot(x - px, y - py)
-    trail?.aim(px, py, x, y)
-    guide.style.setProperty('--strength', String(Math.min(1, distance / startDistance)))
-  }
-
-  function hint(px: number, py: number) {
-    if (!timer) {
-      surface ??= createLightCanvas(canvas)
-      if (surface) trail ??= createSparkleTrail(surface, signal)
-      startDistance = Math.max(1, Math.hypot(x - px, y - py) * 0.85)
-      guide.setAttribute('data-guiding', '')
+  // Use the cursor's clock and its final screen coordinates. A separate
+  // animation loop can leave a gap between the blade and the light.
+  function draw(now: number, pose: KeyPose, x: number, y: number) {
+    if (!pose.idle) {
+      if (arrival !== undefined) {
+        arrival = undefined
+        guide.style.removeProperty('--white')
+        canvas.width = 0
+      }
+      return
     }
-    clearTimeout(timer)
-    timer = window.setTimeout(hide, 6800)
-    trace(px, py)
-  }
-
-  function position(cx: number, cy: number, radius: number, progress: number) {
-    if (timer && (x !== cx || y !== cy)) trail?.retarget(cx, cy)
-    x = cx
-    y = cy
-
-    const shining = progress > 0 && progress < 0.8
-    guide.toggleAttribute('data-shining', shining)
-    if (!shining) return
+    arrival ??= now
+    const { center, radius, unlock } = pose
+    const t = unlock?.lightTime ?? 0
+    const white = smoothstep(0.29, 1, t) * (1 - (unlock?.focus ?? 0))
+    if (unlock) guide.style.setProperty('--white', String(white))
+    else guide.style.removeProperty('--white')
+    if (t >= 1) {
+      if (canvas.width) canvas.width = 0
+      return
+    }
     surface ??= createLightCanvas(canvas)
     if (!surface) return
-    illuminate ??= createUnlockLight(surface, hole)
-    illuminate(cx, cy, radius, progress)
+    surface.beginFrame()
+
+    const time = motion.matches ? 2 : (now - arrival) / 1000
+    if (time < 1.1 && !unlock) {
+      const incoming = smoothstep(0, 0.42, time) * (1 - smoothstep(0.42, 1.1, time))
+      surface.ctx.save()
+      surface.ctx.translate(x, y)
+      surface.ray(-2.07, innerHeight * 0.65, 100, 0.48 * incoming)
+      surface.ray(-2.04, innerHeight * 0.72, 350, 0.26 * incoming)
+      surface.ctx.restore()
+    }
+    const launch = smoothstep(0.36, 1.38, time)
+    const reach = unlock ? 1 : launch
+    const flash = Math.exp(-(((time - 0.54) / 0.24) ** 2))
+    const response = motion.matches ? 0 : Math.exp(-(((now - pulse - 380) / 295) ** 2))
+    const power = (0.66 + 0.34 * launch + 0.8 * flash + 0.72 * response) * (1 - smoothstep(0.1, 0.62, t))
+
+    if (power > 0) lantern(surface, x, y, center.x - x, center.y - y, radius, time, reach, power)
+    if (t > 0) unlockLight(surface, center.x, center.y, radius, t)
   }
 
-  signal.addEventListener('abort', hide)
-  return { hide, trace, hint, position }
+  return { draw, hint }
 }

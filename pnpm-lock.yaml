@@ -11,9 +11,21 @@ importers:
       '@fontsource-variable/inter':
         specifier: ^6.0.1
         version: 6.0.1
+      '@fontsource/anton':
+        specifier: ^6.0.2
+        version: 6.0.2
+      '@fontsource/bodoni-moda':
+        specifier: ^6.0.1
+        version: 6.0.1
+      '@fontsource/cinzel':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/ibm-plex-mono':
         specifier: ^6.0.1
         version: 6.0.1
+      '@fontsource/orbitron':
+        specifier: ^6.0.0
+        version: 6.0.0
       react:
         specifier: ^19.2.5
         version: 19.2.5
@@ -178,8 +190,20 @@ packages:
   '@fontsource-variable/inter@6.0.1':
     resolution: {integrity: sha512-VFakf7imBMTVCdtuReS2pq/Bg7oD+aN6iEl50LgA9Xtw8+IiI94JDRfTNhzbtSrOB5a30GddSB0xLOxqvaa8Hw==}
 
+  '@fontsource/anton@6.0.2':
+    resolution: {integrity: sha512-qCIkpE46xn17LiksvUl7EGnLELVqJ9MZv/naEbLQnxaZ9CdawSM59TyXr2vJMVRuZwA5AOAD8wZ6a7FbHiFOUQ==}
+
+  '@fontsource/bodoni-moda@6.0.1':
+    resolution: {integrity: sha512-uB9FFThrqTj3GTzJFPXREFMYllOiD1XQ0x7kZXdjNV5w2S+DWruG6rUdqdn1cLef8OQRnNvJ8c9+7mlib9wzog==}
+
+  '@fontsource/cinzel@6.0.1':
+    resolution: {integrity: sha512-VMzwS6j3qqsfhwQNaazKRQYBbVpn2uLcX/8qHlbqEELcyclgo8chain0cW25GNxT6HgyfhFrcczu53x0wtukrQ==}
+
   '@fontsource/ibm-plex-mono@6.0.1':
     resolution: {integrity: sha512-toZqdB27XPNgxVFgI9Tb+plJW+bYpppIKFObbFZCG31Vf5RC3e5xvRK1n7vxTTVGf3Z7qfHvFmTZ/GaawWpY5w==}
+
+  '@fontsource/orbitron@6.0.0':
+    resolution: {integrity: sha512-qoNugjQwOriIAuvUVwBblw3xaxKCUHbLDGVVubLgc284pJxye74LJDR8dZ6tnIV2jSMDtTUhFT4zDlU37GHizg==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -1097,7 +1121,15 @@ snapshots:
 
   '@fontsource-variable/inter@6.0.1': {}
 
+  '@fontsource/anton@6.0.2': {}
+
+  '@fontsource/bodoni-moda@6.0.1': {}
+
+  '@fontsource/cinzel@6.0.1': {}
+
   '@fontsource/ibm-plex-mono@6.0.1': {}
+
+  '@fontsource/orbitron@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

@@ -1,3 +1,4 @@
+import { smoothstep } from '../../smoothstep'
 import { createChain } from './chain'
 
 // The first 40 views roll the key in flight. The next 24 look down the shaft
@@ -10,26 +11,33 @@ const ringY = [
 ]
 
 type Point = { x: number, y: number }
-type KeyPose = {
+export type KeyPose = {
+  idle?: Point
+  radius: number
+  unlock?: { lightTime: number, focus: number }
   center: Point
   approach: number
   turn: number
   fade: number
   size: number
   scroll: number
-  unlocking: boolean
 }
 
 export const restingKey: KeyPose = {
-  center: { x: 0, y: 0 }, approach: 0, turn: 0, fade: 0, size: 0.45, scroll: 0, unlocking: false,
+  center: { x: 0, y: 0 }, approach: 0, turn: 0, fade: 0, size: 0.45, scroll: 0, radius: 0,
 }
 
-export function animateKey(key: HTMLElement, motion: MediaQueryList, signal: AbortSignal) {
+export function animateKey(
+  key: HTMLElement, motion: MediaQueryList, signal: AbortSignal,
+  illuminate: (now: number, pose: KeyPose, x: number, y: number) => void,
+) {
   const sheet = key.querySelector('img')!
+  const views = sheet.parentElement!
   const chain = key.querySelector('svg')!
   const swingChain = createChain(chain)
   const fine = matchMedia('(any-pointer: fine) and (any-hover: hover) and (forced-colors: none)')
   let pointer: Point | undefined
+  let start: Point | undefined
   let pose = restingKey
   let unit = key.offsetWidth / 96
   let swing = 0
@@ -38,9 +46,21 @@ export function animateKey(key: HTMLElement, motion: MediaQueryList, signal: Abo
   let momentum = 0
   let frame = 0
   let previous = 0
+  let settled = false
 
   function draw(now: number) {
     frame = 0
+    // Once the chain is still, update only the drifting light at half rate.
+    // Pointer input wakes the full simulation on the very next frame.
+    if (settled && pose.idle) {
+      if (now - previous >= 32) {
+        const tip = pointer ?? pose.idle
+        illuminate(now, pose, tip.x, tip.y)
+        previous = now
+      }
+      frame = requestAnimationFrame(draw)
+      return
+    }
     const dt = previous && !motion.matches ? Math.min(0.05, (now - previous) / 1000) : 0
     previous = now
 
@@ -53,15 +73,23 @@ export function animateKey(key: HTMLElement, motion: MediaQueryList, signal: Abo
 
     const { center, approach, turn, fade } = pose
     const arc = Math.sin(approach * Math.PI)
-    const origin = pointer ?? { x: center.x - 130 * unit, y: center.y + 100 * unit }
+    const origin = start ?? pointer ?? pose.idle ?? center
     const x = origin.x + (center.x - origin.x) * approach - 16 * unit * arc
     const y = origin.y + (center.y - origin.y) * approach - 36 * unit * arc
-    const angle = 51 + 60 * Math.tanh(swing / 60) * (1 - approach) - 20 * arc + 13 * turn
+    illuminate(now, pose, x, y)
+    if (fade === 1) return
+
+    // The first part of the atlas pushes the shaft into the lock. Rotate
+    // the guard around the seated tip only after the teeth disappear.
+    const twist = smoothstep(0.45, 1, turn)
+    const angle = 51 + 60 * Math.tanh(swing / 60) * (1 - approach) - 20 * arc - 16 * approach + 82 * twist
     const view = turn > 0 ? 40 + Math.round(23 * turn)
       : Math.max(0, Math.min(39, 20 + Math.round(roll * (1 - approach) + 10 * arc)))
     const scale = pose.size * (1 - fade * 0.72 + 0.08 * arc)
     key.style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${scale})`
-    key.style.setProperty('--key-opacity', String((pointer ? 1 : Math.min(1, 3 * approach)) * (1 - fade)))
+    const visible = pointer || (pose.idle && !pose.unlock?.focus)
+    key.style.setProperty('--key-opacity', String(visible ? 1 - fade : 0))
+    views.style.maskPosition = `${view % 8 * 100 / 7}% ${Math.floor(view / 8) * 100 / 7}%`
     sheet.style.translate = `${-(view % 8) * 12.5}% ${-Math.floor(view / 8) * 12.5}%`
 
     // Undo the blade's rotation at its ring, then simulate the links in pixels.
@@ -71,7 +99,8 @@ export function animateKey(key: HTMLElement, motion: MediaQueryList, signal: Abo
     const radians = angle * Math.PI / 180
     const dangling = swingChain(x - arm * Math.sin(radians), y + arm * Math.cos(radians), unit * scale, dt)
     const moving = Math.abs(swing) + Math.abs(velocity) + Math.abs(roll) + Math.abs(momentum)
-    if ((dangling || moving > 0.15) && !motion.matches) {
+    settled = !dangling && moving <= 0.15
+    if ((pose.idle || !settled) && !motion.matches && !pose.unlock) {
       frame = requestAnimationFrame(draw)
     } else {
       swing = velocity = roll = momentum = 0
@@ -79,13 +108,15 @@ export function animateKey(key: HTMLElement, motion: MediaQueryList, signal: Abo
   }
 
   function refresh() {
-    const visible = unit > 0 && pose.fade < 1 && (!!pointer || pose.approach > 0)
+    settled = false
+    const visible = unit > 0 && (!!pointer || !!pose.idle) && pose.fade < 1
     key.toggleAttribute('data-visible', visible)
-    if (visible) {
+    if (visible && !pose.unlock && sheet.complete) {
       if (!frame) frame = requestAnimationFrame(draw)
     } else {
       cancelAnimationFrame(frame)
-      frame = previous = swing = velocity = roll = momentum = 0
+      frame = 0
+      if (!pose.unlock) previous = swing = velocity = roll = momentum = 0
     }
   }
 
@@ -96,7 +127,7 @@ export function animateKey(key: HTMLElement, motion: MediaQueryList, signal: Abo
 
   function move(event: PointerEvent) {
     if (event.pointerType !== 'mouse' || !fine.matches) return hide()
-    if (pointer && pose.fade < 1 && !motion.matches && !pose.unlocking) {
+    if (pointer && pose.fade < 1 && !motion.matches && !pose.unlock) {
       velocity += 14 * (event.movementX - 0.78 * event.movementY)
       momentum += 0.14 * event.movementX + 0.2 * event.movementY
     }
@@ -109,6 +140,8 @@ export function animateKey(key: HTMLElement, motion: MediaQueryList, signal: Abo
     refresh()
   })
   resize.observe(key)
+  sheet.addEventListener('load', refresh, { signal })
+  sheet.addEventListener('error', refresh, { signal })
   window.addEventListener('pointermove', move, { signal })
   window.addEventListener('pointerdown', move, { signal })
   window.addEventListener('pointercancel', hide, { signal })
@@ -127,12 +160,20 @@ export function animateKey(key: HTMLElement, motion: MediaQueryList, signal: Abo
     }
     // Only a deliberate unlock directs the pointer into the keyhole. Ordinary
     // wheel and trackpad gestures rock the blade wherever the user holds it.
-    if (!next.unlocking && pointer && !motion.matches) {
+    if (!next.unlock && pointer && !motion.matches) {
       const delta = Math.max(-100, Math.min(100, next.scroll - pose.scroll))
       velocity += delta * 12
       momentum -= delta * 0.2
     }
+    if (next.unlock && !pose.unlock) start = pointer ?? next.idle
+    if (!next.unlock || next.unlock.focus > 0) start = undefined
+    if (!next.idle && pose.idle) illuminate(performance.now(), next, 0, 0)
+    key.toggleAttribute('data-lit', !!next.idle)
+    key.toggleAttribute('data-turning', !!next.turn)
     pose = next
     refresh()
+    // The unlock timeline already runs once per frame, even when the
+    // pointer moves while the key is fully seated or obscured by the light.
+    if (next.unlock && unit > 0) draw(performance.now())
   }
 }

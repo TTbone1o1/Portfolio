@@ -28,11 +28,24 @@
       inset: 0 0 auto;
     }
 
-    .entrance-stage[data-open] .hero {
+    .entrance-stage:is([data-open], [data-presenting]) .hero {
       visibility: hidden;
     }
 
-    .entrance-stage:not([data-open]) .project {
+    .entrance-stage[data-lock='opening'] {
+      .hero, .keyhole-shape, .project {
+        pointer-events: none;
+      }
+
+      /* The project comes into focus behind the last of the white light. */
+      .detail-body {
+        filter: blur(calc(14px * (1 - var(--focus))));
+        scale: calc(0.92 + 0.08 * var(--focus));
+        transform-origin: 50% min(45svh, 50%);
+      }
+    }
+
+    .entrance-stage:not([data-open], [data-presenting]) .project {
       clip-path: url(#keyhole-clip);
       opacity: var(--reveal, 0);
       pointer-events: none;

@@ -4,9 +4,12 @@
   z-index: 1;
   pointer-events: none;
   user-select: none;
-  opacity: 0;
   visibility: hidden;
-  transition: opacity 280ms ease-out, visibility 0s 280ms;
+  mix-blend-mode: screen;
+}
+
+.entrance-stage[data-lock] .light-guide {
+  visibility: visible;
 }
 
 .light-guide canvas {
@@ -15,21 +18,18 @@
   height: 100%;
 }
 
-.light-guide[data-guiding] {
-  visibility: visible;
-  opacity: var(--strength, 1);
-  transition: opacity 200ms ease-out, visibility 0s;
-}
-
-.light-guide[data-shining] {
-  visibility: visible;
-  opacity: 1;
-  mix-blend-mode: screen;
-  transition: none;
+/* Keep the handoff to the project pure white, even on a large display. */
+.light-guide::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: white;
+  opacity: var(--white, 0);
 }
 
 @media (forced-colors: active) {
-  .entrance-stage:has([data-guiding]) .keyhole-button {
+  .light-guide { display: none; }
+  .entrance-stage[data-lock] .keyhole-button {
     outline: 2px solid Highlight;
   }
 }

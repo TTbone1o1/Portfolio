@@ -93,6 +93,7 @@ export function ProjectCursor({ keyRef, isAbout, dialogOpen }: ProjectCursorProp
     const { signal } = controller
     window.addEventListener('pointermove', move, { signal })
     window.addEventListener('pointerdown', move, { signal })
+    window.addEventListener('pointerover', refresh, { signal })
     window.addEventListener('click', refresh, { signal })
     window.addEventListener('scroll', refresh, { signal })
     window.addEventListener('resize', refresh, { signal })
