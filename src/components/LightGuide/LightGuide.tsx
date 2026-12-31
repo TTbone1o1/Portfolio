@@ -3,16 +3,13 @@ import './LightGuide.css'
 export function LightGuide() {
   return (
     <div className="light-guide" aria-hidden="true">
-      <div className="light-hint">Follow the light</div>
       <div className="light-trail">
-        <svg fill="none" strokeLinecap="round">
-          <defs><path id="light-path" pathLength="1" /></defs>
-          <use href="#light-path" className="light-baseline" />
-          <use href="#light-path" className="pulse light-tail" />
-          <use href="#light-path" className="pulse light-thread" />
-          <use href="#light-path" className="pulse light-spark" />
-        </svg>
+        <canvas />
         <div className="light-beacon" />
+      </div>
+      <div className="light-hint">
+        <span className="light-seed" />
+        <span className="light-words">Follow the light</span>
       </div>
       <div className="unlock-flare">
         <span />

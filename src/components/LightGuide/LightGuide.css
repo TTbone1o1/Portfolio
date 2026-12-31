@@ -6,14 +6,24 @@
   user-select: none;
   overflow: hidden;
   --glow: #ffdb86;
-  --ivory: #fffae1;
 }
 
 .light-hint,
 .light-trail {
   opacity: 0;
   visibility: hidden;
-  transition: opacity 320ms ease-out, visibility 0s 320ms;
+  transition: opacity 380ms ease-out, visibility 0s 380ms;
+}
+
+[data-guiding] .light-hint,
+[data-guiding] .light-trail {
+  visibility: visible;
+  opacity: var(--strength, 1);
+  transition: opacity 720ms ease-in-out, visibility 0s;
+}
+
+[data-guiding][data-closer] :is(.light-hint, .light-trail) {
+  transition-duration: 185ms;
 }
 
 .light-hint {
@@ -21,53 +31,70 @@
   top: 24%;
   left: 50%;
   translate: -50% -50%;
-  padding: 0.18em 0.35em;
   white-space: nowrap;
   font: italic clamp(30px, min(4vw, 9svh), 68px)/1.15 Baskerville, 'Times New Roman', serif;
-  letter-spacing: -0.04em;
-  color: transparent;
-  background: linear-gradient(108deg, #eeddb3 28%, var(--ivory) 44%, white 50%, var(--ivory) 56%, #eeddb3 72%) 100% / 270% 100%;
-  background-clip: text;
-  text-shadow: 0 0 0.045em #fffbd6da, 0 0 0.19em #ffedb597, 0 0 0.6em #ffe2a461;
+  letter-spacing: -0.035em;
+  color: #fffef5;
 }
 
 [data-below] .light-hint { top: 74%; }
 
-/* A diffuse wash and soft, uneven shafts behind the lettering. */
-.light-hint::before,
-.light-hint::after {
+/* A white core turns in a soft pool of light, then diffuses into the words. */
+.light-seed {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  opacity: 0;
+  width: 0.58em;
+  height: 0.94em;
+  border-radius: 50%;
+  background: white;
+  box-shadow:
+    0 0 0.065em 0.04em #fff,
+    0 0 0.2em 0.13em #fbffe5ee,
+    0 0 0.5em 0.3em #ffffe3a6,
+    0 0 1.3em 0.68em #f3f6ce57,
+    0 0 2.6em 1.4em #f9f8d821;
+}
+
+.light-words {
+  display: block;
+  text-shadow: 0 0 0.05em #fffde6c4, 0 0 0.28em #fff7c88c, 0 0 0.8em #fff6bc66;
+}
+
+.light-words::before {
   content: '';
   position: absolute;
-  inset: -65% -58%;
+  inset: -160% -45%;
+  background: radial-gradient(ellipse, #fffed439, #fffdcc12 36%, transparent 70%);
   z-index: -1;
-  background: radial-gradient(ellipse, #fff1c725, #ffe1990b 36%, transparent 67%);
 }
 
-.light-hint::after {
-  background: repeating-conic-gradient(from 78deg, #fff8d83b, transparent 5deg 12deg, #ffe3a32b 16deg, transparent 20deg 30deg);
-  mask-image: radial-gradient(ellipse 48% 29%, black, transparent);
-  filter: blur(0.11em);
+[data-bloom] .light-seed {
+  animation: kindle 1.55s ease-in-out both;
 }
 
-[data-guiding] .light-hint {
-  visibility: visible;
-  opacity: var(--strength, 1);
-  transition: opacity 900ms ease, visibility 0s;
-  animation: light-shimmer 3.2s ease-in-out infinite;
+[data-bloom] .light-words {
+  animation: emerge 1.85s cubic-bezier(0.35, 0, 0.27, 1) both;
 }
 
-[data-guiding][data-closer] .light-hint {
-  transition-duration: 170ms;
+@keyframes kindle {
+  0% { opacity: 0; transform: scale(0.08, 0.33); }
+  27% { opacity: 0.94; transform: rotate(11deg) scale(0.88, 0.93); }
+  42% { opacity: 1; transform: rotate(-9deg) scale(0.65, 1); }
+  55% { opacity: 0.9; transform: rotate(-4deg) scale(1.22, 1.15); filter: blur(0.045em); }
+  100% { opacity: 0; transform: scale(4, 0.7); filter: blur(0.44em); }
 }
 
-@keyframes light-shimmer {
-  0%, 10% { background-position: 100%; filter: brightness(0.9); }
-  50% { filter: brightness(1.27); }
-  90%, 100% { background-position: 0%; filter: brightness(0.9); }
+@keyframes emerge {
+  0%, 26% { opacity: 0; filter: blur(0.19em); transform: scale(0.95); }
+  68% { opacity: 0.78; filter: blur(0.036em); }
+  100% { opacity: 1; filter: blur(0); transform: scale(1); }
 }
 
 .light-trail,
-.light-trail svg {
+.light-trail canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -75,46 +102,7 @@
 }
 
 [data-guiding] .light-trail {
-  opacity: var(--strength, 1);
-  visibility: visible;
-  transition: opacity 220ms ease, visibility 0s;
-}
-
-.light-baseline {
-  stroke: #ffdf9180;
-  stroke-width: 1;
-}
-
-.light-trail .pulse {
-  stroke: #fffce9;
-  stroke-width: 1.6;
-  stroke-dasharray: var(--length) 1;
-  filter: drop-shadow(0 0 4px var(--glow));
-}
-
-[data-guiding] .pulse {
-  animation: trace-light 2.15s cubic-bezier(0.35, 0, 0.42, 1) infinite;
-}
-
-.light-trail .light-tail {
-  --length: 0.32;
-  stroke: #ffce66ae;
-  stroke-width: 6;
-  filter: blur(4px);
-}
-
-.light-thread { --length: 0.17; }
-
-.light-trail .light-spark {
-  --length: 0.014;
-  stroke-width: 3.6;
-  filter: drop-shadow(0 0 3px white) drop-shadow(0 0 6px var(--glow));
-}
-
-@keyframes trace-light {
-  from { stroke-dashoffset: var(--length); opacity: 0; }
-  10%, 57% { opacity: 1; }
-  74%, to { stroke-dashoffset: calc(var(--length) - 1); opacity: 0; }
+  transition-duration: 340ms;
 }
 
 .light-beacon,
@@ -138,7 +126,6 @@
   66% { scale: 1.14; opacity: 1; }
 }
 
-.light-beacon::before,
 .unlock-flare::before,
 .unlock-flare::after {
   content: '';
@@ -166,11 +153,8 @@
   rotate: calc(var(--flash) * 8deg);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .light-trail .pulse { display: none; }
-}
-
 @media (forced-colors: active) {
   .light-hint { color: CanvasText; }
-  .light-baseline { stroke: CanvasText; }
+  .light-seed, .light-trail canvas { display: none; }
+  .light-beacon { border: 2px solid Highlight; }
 }
