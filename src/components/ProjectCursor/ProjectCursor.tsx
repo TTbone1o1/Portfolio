@@ -2,11 +2,24 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { projectIconPath, projects } from '../../content/portfolio'
 import { KeyCursor } from '../KeyCursor/KeyCursor'
+import crochetHats from './crochet-hats.webp'
 import './ProjectCursor.css'
 
-const apps = projects.filter(project => project.platform === 'iOS')
+const apps = projects
+  .filter(project => project.platform === 'iOS')
+  .map(app => ({ id: app.id, src: projectIconPath(app), className: 'cursor-app' }))
 
-export function ProjectCursor({ dialogOpen }: { dialogOpen: boolean }) {
+const hats = [
+  { id: 'straw', src: crochetHats, className: 'cursor-hat straw' },
+  { id: 'sorcerer', src: crochetHats, className: 'cursor-hat sorcerer' },
+]
+
+interface ProjectCursorProps {
+  isAbout: boolean
+  dialogOpen: boolean
+}
+
+export function ProjectCursor({ isAbout, dialogOpen }: ProjectCursorProps) {
   const [cursor] = useState(() => {
     const element = document.createElement('span')
     element.className = 'project-cursor'
@@ -27,13 +40,30 @@ export function ProjectCursor({ dialogOpen }: { dialogOpen: boolean }) {
     let x = 0
     let y = 0
     let frame = 0
+    let portrait: Element | null = null
 
     function hide() {
       cursor.hidden = true
+      portrait = null
       setActive(undefined)
     }
 
+    function fitHat() {
+      if (portrait) cursor.style.setProperty('--portrait-width', `${portrait.clientWidth}px`)
+    }
+
     function updateIcon(target: Element | null) {
+      if (target?.hasAttribute('data-cursor-hat')) {
+        // Pick once per entry, including when the photo scrolls under the mouse.
+        if (target !== portrait) {
+          portrait = target
+          fitHat()
+          setActive(hats[Math.floor(Math.random() * hats.length)].id)
+        }
+        return
+      }
+      portrait = null
+
       const control = target?.closest('button, input, a')
       if (target?.closest('.hero') && (!control || control.matches('.keyhole-button'))) {
         setActive('key')
@@ -71,6 +101,7 @@ export function ProjectCursor({ dialogOpen }: { dialogOpen: boolean }) {
     window.addEventListener('click', refresh, { signal })
     window.addEventListener('scroll', refresh, { signal })
     window.addEventListener('resize', refresh, { signal })
+    window.addEventListener('resize', fitHat, { signal })
     document.documentElement.addEventListener('pointerleave', hide, { signal })
     window.addEventListener('pointercancel', hide, { signal })
     window.addEventListener('keydown', hide, { signal })
@@ -85,13 +116,13 @@ export function ProjectCursor({ dialogOpen }: { dialogOpen: boolean }) {
     <>
       <span className="cursor-square" />
       {!dialogOpen && active === 'key' && <KeyCursor />}
-      {apps.map(app => (
+      {(isAbout ? hats : apps).map(icon => (
         <img
-          key={app.id}
-          className="cursor-app"
-          src={projectIconPath(app)}
+          key={icon.id}
+          className={`cursor-icon ${icon.className}`}
+          src={icon.src}
           alt=""
-          data-active={!dialogOpen && active === app.id}
+          data-active={!dialogOpen && active === icon.id}
           onLoad={event => { event.currentTarget.dataset.ready = 'true' }}
         />
       ))}

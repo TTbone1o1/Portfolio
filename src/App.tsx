@@ -57,7 +57,7 @@ export default function App() {
         <Footer {...navigation} />
       </div>
       {contactOpen && <Contact onClose={() => setContactOpen(false)} />}
-      <ProjectCursor dialogOpen={contactOpen} />
+      <ProjectCursor isAbout={isAbout} dialogOpen={contactOpen} />
     </>
   )
 }
