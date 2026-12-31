@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { type Ref, useEffect, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { projectIconPath, projects } from '../../content/portfolio'
+import { KeyCursor } from '../KeyCursor/KeyCursor'
 import crochetHats from './crochet-hats.webp'
 import './ProjectCursor.css'
 
@@ -14,16 +15,16 @@ const hats = [
 ]
 
 interface ProjectCursorProps {
+  keyRef: Ref<HTMLDivElement>
   isAbout: boolean
   dialogOpen: boolean
 }
 
-export function ProjectCursor({ isAbout, dialogOpen }: ProjectCursorProps) {
+export function ProjectCursor({ keyRef, isAbout, dialogOpen }: ProjectCursorProps) {
   const [cursor] = useState(() => {
     const element = document.createElement('span')
     element.className = 'project-cursor'
     element.setAttribute('aria-hidden', 'true')
-    element.hidden = true
     return element
   })
   const [active, setActive] = useState<string>()
@@ -42,7 +43,7 @@ export function ProjectCursor({ isAbout, dialogOpen }: ProjectCursorProps) {
     let portrait: Element | null = null
 
     function hide() {
-      cursor.hidden = true
+      cursor.removeAttribute('data-mouse')
       portrait = null
       setActive(undefined)
     }
@@ -65,7 +66,6 @@ export function ProjectCursor({ isAbout, dialogOpen }: ProjectCursorProps) {
 
       const control = target?.closest('button, input, a')
 
-      // Keep the small, precise square over navigation and playback controls.
       const panel = target?.closest<HTMLElement>('[data-cursor-app]')
       setActive(control ? undefined : panel?.dataset.cursorApp)
     }
@@ -76,16 +76,16 @@ export function ProjectCursor({ isAbout, dialogOpen }: ProjectCursorProps) {
       y = Math.round(event.clientY)
       cursor.style.setProperty('--x', `${x}px`)
       cursor.style.setProperty('--y', `${y}px`)
-      if (cursor.hidden) cursor.hidden = false
+      cursor.toggleAttribute('data-mouse', true)
       if (event.target instanceof Element) updateIcon(event.target)
     }
 
     // A reveal or a scroll can change the project beneath a stationary mouse.
     function refresh() {
-      if (frame || cursor.hidden) return
+      if (frame || !cursor.hasAttribute('data-mouse')) return
       frame = requestAnimationFrame(() => {
         frame = 0
-        if (!cursor.hidden) updateIcon(document.elementFromPoint(x, y))
+        if (cursor.hasAttribute('data-mouse')) updateIcon(document.elementFromPoint(x, y))
       })
     }
 
@@ -109,7 +109,7 @@ export function ProjectCursor({ isAbout, dialogOpen }: ProjectCursorProps) {
 
   return createPortal(
     <>
-      <span className="cursor-square" />
+      <KeyCursor keyRef={keyRef} />
       {(isAbout ? hats : apps).map(icon => (
         <img
           key={icon.id}

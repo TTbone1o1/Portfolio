@@ -21,9 +21,9 @@ export function Hero() {
         </span>{' '}
         <span>{lastName}</span>
       </h1>
-      <a className="scroll-cue" href="#work" aria-label="Scroll down to selected work">
+      <button type="button" className="scroll-cue" aria-label="Show how to unlock the projects">
         <Arrow direction="down" />
-      </a>
+      </button>
     </section>
   )
 }

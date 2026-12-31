@@ -1,0 +1,176 @@
+.light-guide {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  --glow: #ffdb86;
+  --ivory: #fffae1;
+}
+
+.light-hint,
+.light-trail {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 320ms ease-out, visibility 0s 320ms;
+}
+
+.light-hint {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 0.18em 0.35em;
+  white-space: nowrap;
+  font: italic clamp(30px, min(4vw, 9svh), 68px)/1.15 Baskerville, 'Times New Roman', serif;
+  letter-spacing: -0.04em;
+  color: transparent;
+  background: linear-gradient(108deg, #eeddb3 28%, var(--ivory) 44%, white 50%, var(--ivory) 56%, #eeddb3 72%) 100% / 270% 100%;
+  background-clip: text;
+  text-shadow: 0 0 0.045em #fffbd6da, 0 0 0.19em #ffedb597, 0 0 0.6em #ffe2a461;
+}
+
+[data-below] .light-hint { top: 74%; }
+
+/* A diffuse wash and soft, uneven shafts behind the lettering. */
+.light-hint::before,
+.light-hint::after {
+  content: '';
+  position: absolute;
+  inset: -65% -58%;
+  z-index: -1;
+  background: radial-gradient(ellipse, #fff1c725, #ffe1990b 36%, transparent 67%);
+}
+
+.light-hint::after {
+  background: repeating-conic-gradient(from 78deg, #fff8d83b, transparent 5deg 12deg, #ffe3a32b 16deg, transparent 20deg 30deg);
+  mask-image: radial-gradient(ellipse 48% 29%, black, transparent);
+  filter: blur(0.11em);
+}
+
+[data-guiding] .light-hint {
+  visibility: visible;
+  opacity: var(--strength, 1);
+  transition: opacity 900ms ease, visibility 0s;
+  animation: light-shimmer 3.2s ease-in-out infinite;
+}
+
+[data-guiding][data-closer] .light-hint {
+  transition-duration: 170ms;
+}
+
+@keyframes light-shimmer {
+  0%, 10% { background-position: 100%; filter: brightness(0.9); }
+  50% { filter: brightness(1.27); }
+  90%, 100% { background-position: 0%; filter: brightness(0.9); }
+}
+
+.light-trail,
+.light-trail svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+[data-guiding] .light-trail {
+  opacity: var(--strength, 1);
+  visibility: visible;
+  transition: opacity 220ms ease, visibility 0s;
+}
+
+.light-baseline {
+  stroke: #ffdf9180;
+  stroke-width: 1;
+}
+
+.light-trail .pulse {
+  stroke: #fffce9;
+  stroke-width: 1.6;
+  stroke-dasharray: var(--length) 1;
+  filter: drop-shadow(0 0 4px var(--glow));
+}
+
+[data-guiding] .pulse {
+  animation: trace-light 2.15s cubic-bezier(0.35, 0, 0.42, 1) infinite;
+}
+
+.light-trail .light-tail {
+  --length: 0.32;
+  stroke: #ffce66ae;
+  stroke-width: 6;
+  filter: blur(4px);
+}
+
+.light-thread { --length: 0.17; }
+
+.light-trail .light-spark {
+  --length: 0.014;
+  stroke-width: 3.6;
+  filter: drop-shadow(0 0 3px white) drop-shadow(0 0 6px var(--glow));
+}
+
+@keyframes trace-light {
+  from { stroke-dashoffset: var(--length); opacity: 0; }
+  10%, 57% { opacity: 1; }
+  74%, to { stroke-dashoffset: calc(var(--length) - 1); opacity: 0; }
+}
+
+.light-beacon,
+.unlock-flare {
+  position: absolute;
+  left: var(--lock-x);
+  top: var(--lock-y);
+  translate: -50% -50%;
+  width: clamp(90px, 12vw, 220px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fffde8 4%, #ffebadad 28%, #ffc95c38 54%, transparent);
+}
+
+[data-guiding] .light-beacon {
+  animation: beckon 2.15s ease-in-out infinite;
+}
+
+@keyframes beckon {
+  0%, 30%, 100% { scale: 0.82; opacity: 0.55; }
+  66% { scale: 1.14; opacity: 1; }
+}
+
+.light-beacon::before,
+.unlock-flare::before,
+.unlock-flare::after {
+  content: '';
+  position: absolute;
+  inset: 48% -50%;
+  background: radial-gradient(ellipse, white 10%, #fff3b4 28%, transparent 71%);
+  filter: drop-shadow(0 0 5px var(--glow));
+}
+
+.unlock-flare {
+  width: min(70vw, 72svh);
+  opacity: var(--flash, 0);
+  scale: calc(0.18 + 0.82 * var(--flash, 0));
+}
+
+.unlock-flare::before { inset: 49.2% -76%; }
+.unlock-flare::after { inset: 49.5% 5%; rotate: -67deg; }
+
+.unlock-flare span {
+  position: absolute;
+  inset: -48%;
+  background: repeating-conic-gradient(from 20deg, #fff6ce99, transparent 2deg 8deg, #ffe8a457 9deg, transparent 12deg 20deg);
+  mask-image: radial-gradient(closest-side, black, transparent 90%);
+  filter: blur(5px);
+  rotate: calc(var(--flash) * 8deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light-trail .pulse { display: none; }
+}
+
+@media (forced-colors: active) {
+  .light-hint { color: CanvasText; }
+  .light-baseline { stroke: CanvasText; }
+}

@@ -1,4 +1,5 @@
-import { animateKey } from '../KeyCursor/animateKey'
+import { animateKey, restingKey } from '../KeyCursor/animateKey'
+import { bindLock } from './bindLock'
 
 function smooth(start: number, end: number, progress: number) {
   const t = Math.max(0, Math.min(1, (progress - start) / (end - start)))
@@ -6,9 +7,9 @@ function smooth(start: number, end: number, progress: number) {
 }
 
 // One scroll track drives the key, name and live project in both directions.
-export function animateKeyhole(entrance: HTMLDivElement | null) {
-  const hole = entrance?.querySelector<SVGPathElement>('.keyhole-shape')
-  if (!entrance || !hole) return
+export function animateKeyhole(entrance: HTMLDivElement, key: HTMLDivElement) {
+  const hole = entrance.querySelector<SVGPathElement>('.keyhole-shape')
+  if (!hole) return
 
   const stage = entrance.querySelector<HTMLElement>('.entrance-stage')!
   const hero = stage.querySelector<HTMLElement>('.hero')!
@@ -19,7 +20,8 @@ export function animateKeyhole(entrance: HTMLDivElement | null) {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const controller = new AbortController()
   const { signal } = controller
-  const placeKey = animateKey(stage, motion, signal)
+  const placeKey = animateKey(key, motion, signal)
+  const setLock = bindLock(stage, unlock, signal)
 
   let frame = 0
   let autoScroll = 0
@@ -38,7 +40,8 @@ export function animateKeyhole(entrance: HTMLDivElement | null) {
 
     // Allow for rounding of the anchor's fractional scroll position.
     const target = Math.min(1, Math.max(0, window.scrollY / (height - 1)))
-    if (target === previous) return
+    if (target === previous && !autoScroll) return
+    const state = autoScroll ? 'opening' : target === 0 ? 'locked' : 'open'
     // Soften individual wheel steps without delaying the actual page scroll,
     // explicit navigation or a jump past the intro.
     let p = target
@@ -53,7 +56,8 @@ export function animateKeyhole(entrance: HTMLDivElement | null) {
     stage.toggleAttribute('data-nav', p >= 0.65)
 
     if (motion.matches) {
-      placeKey({ center: { x, y: y + top }, approach: 0, turn: 0, fade: p > 0 ? 1 : 0, scroll: 0, unlocking: false })
+      setLock(state, x, y + top)
+      placeKey(p > 0 ? restingKey : { ...restingKey, size: 1 })
       return
     }
 
@@ -68,12 +72,19 @@ export function animateKeyhole(entrance: HTMLDivElement | null) {
     // Seat the key in the circle, turn it, then pass through the opening.
     const align = smooth(0, 0.125, p)
     const turn = smooth(0.125, 0.35, p)
-    const fade = smooth(0.35, 0.495, p)
+    const fade = autoScroll ? smooth(0.35, 0.495, p) * (1 - smooth(0.55, 0.8, p)) : 0
+    const flash = autoScroll ? smooth(0.23, 0.36, p) * (1 - smooth(0.36, 0.55, p)) : 0
+    setLock(state, cx, cy + top, flash)
+    const inserting = !!autoScroll && p < 0.55
     placeKey({
-      center: { x: cx, y: cy + top }, approach: align, turn, fade,
+      center: { x: cx, y: cy + top },
+      approach: inserting ? align : 0,
+      turn: inserting ? turn : 0,
+      fade,
+      size: 1 - (1 - restingKey.size) * smooth(0.4, 0.75, p),
       scroll: p * height, unlocking: !!autoScroll,
     })
-    title.style.setProperty('--unlock', String(turn * (1 - fade)))
+    title.style.setProperty('--unlock', String(inserting ? turn * (1 - fade) : 0))
     cue.style.opacity = String(1 - align)
     cue.style.visibility = align === 1 ? 'hidden' : ''
     title.style.setProperty('--ink', String(1 - smooth(0.27, 0.52, zoom)))
@@ -85,18 +96,24 @@ export function animateKeyhole(entrance: HTMLDivElement | null) {
   }
 
   function cancelScroll() {
+    if (!autoScroll) return
     cancelAnimationFrame(autoScroll)
     autoScroll = 0
+    previous = -1
+    onScroll()
   }
 
-  function unlock(event: MouseEvent) {
-    if (!radius || motion.matches || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
-    if (!(event.target instanceof Element) || !event.target.closest('a[href="#work"]')) return
-    event.preventDefault()
-    if (autoScroll) return
+  function unlock() {
+    if (!radius || autoScroll) return
+    if (motion.matches) {
+      window.scrollTo({ top: height, behavior: 'instant' })
+      location.hash = 'work'
+      return
+    }
 
-    // Slower through the insertion and turn. A wheel or touch gesture takes
-    // control immediately, at the same point on the track.
+    // Carry one gesture through the turn, including trackpad momentum.
+    cancelAnimationFrame(frame)
+    frame = 0
     const start = window.scrollY
     const began = performance.now()
     function advance(now: number) {
@@ -107,9 +124,12 @@ export function animateKeyhole(entrance: HTMLDivElement | null) {
         autoScroll = requestAnimationFrame(advance)
       } else {
         autoScroll = 0
+        previous = -1
         if (location.hash !== '#work') location.hash = 'work'
       }
+      update(now)
     }
+    setLock('opening', x, y + top)
     autoScroll = requestAnimationFrame(advance)
   }
 
@@ -120,7 +140,8 @@ export function animateKeyhole(entrance: HTMLDivElement | null) {
     if (!hero.offsetWidth) {
       cancelScroll()
       radius = 0
-      placeKey({ center: { x: 0, y: 0 }, approach: 0, turn: 0, fade: 1, scroll: 0, unlocking: false })
+      setLock('open', 0, 0)
+      placeKey(restingKey)
       return
     }
 
@@ -150,7 +171,7 @@ export function animateKeyhole(entrance: HTMLDivElement | null) {
   }
 
   function onScroll() {
-    if (!frame && radius) frame = requestAnimationFrame(update)
+    if (!frame && !autoScroll && radius) frame = requestAnimationFrame(update)
   }
 
   function showFocusedProject() {
@@ -166,11 +187,7 @@ export function animateKeyhole(entrance: HTMLDivElement | null) {
   document.fonts.addEventListener('loadingdone', measure, { signal })
   motion.addEventListener('change', measure, { signal })
   window.addEventListener('scroll', onScroll, { signal, passive: true })
-  window.addEventListener('wheel', cancelScroll, { signal, passive: true })
-  window.addEventListener('touchstart', cancelScroll, { signal, passive: true })
-  window.addEventListener('keydown', cancelScroll, { signal })
   window.addEventListener('popstate', cancelScroll, { signal })
-  hero.addEventListener('click', unlock, { signal })
   project.addEventListener('focusin', showFocusedProject, { signal })
   measure()
   return () => {

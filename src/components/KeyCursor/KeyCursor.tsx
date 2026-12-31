@@ -1,11 +1,12 @@
+import type { Ref } from 'react'
 import keyViews from './key.webp'
 import './KeyCursor.css'
 
 const linkCount = 9
 
-export function KeyCursor() {
+export function KeyCursor({ keyRef }: { keyRef: Ref<HTMLDivElement> }) {
   return (
-    <div className="cursor-key" aria-hidden="true">
+    <div ref={keyRef} className="cursor-key" aria-hidden="true">
       <div className="key-views">
         <img
           src={keyViews}

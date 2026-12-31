@@ -1,12 +1,12 @@
+import type { Ref } from 'react'
 import { formatCount, projects } from '../../content/portfolio'
 import { revealOnView } from '../../revealOnView'
 import { Hero } from '../Hero/Hero'
-import { KeyCursor } from '../KeyCursor/KeyCursor'
-import { animateKeyhole } from '../Keyhole/animateKeyhole'
+import { LightGuide } from '../LightGuide/LightGuide'
 import { ProjectDetails } from '../ProjectDetails/ProjectDetails'
 import './ProjectList.css'
 
-export function ProjectList() {
+export function ProjectList({ entranceRef }: { entranceRef: Ref<HTMLDivElement> }) {
   const [first, ...rest] = projects.map((project, index) => (
     <article
       key={project.id}
@@ -24,11 +24,11 @@ export function ProjectList() {
 
   return (
     <section id="work" className="project-list" aria-label="Selected work">
-      <div className="entrance" ref={animateKeyhole}>
+      <div className="entrance" ref={entranceRef}>
         <div className="entrance-stage">
           <Hero />
           {first}
-          <KeyCursor />
+          <LightGuide />
         </div>
       </div>
       {rest}

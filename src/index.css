@@ -35,7 +35,13 @@
   -webkit-text-size-adjust: 100%;
   scrollbar-gutter: stable;
   scroll-behavior: smooth;
-  scroll-padding-top: var(--header-height);
+}
+
+/* Leave room for the sticky bar on content targets, never on the bar's
+   own links. Focusing those must not scroll back into the locked intro. */
+main :is(a, button, input, [tabindex]),
+#about {
+  scroll-margin-top: var(--header-height);
 }
 
 *,

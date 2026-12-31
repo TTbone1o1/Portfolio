@@ -1,25 +1,27 @@
+/* Keep the key mounted for a keyboard or touch unlock. Only replace a
+   real mouse cursor once the key artwork is ready. */
 .project-cursor {
   --portrait-width: 0px;
-  display: none;
+  display: contents;
+  pointer-events: none;
 }
 
-@supports (mix-blend-mode: difference) and selector(:has(*)) {
-  @media (any-pointer: fine) and (any-hover: hover) and (forced-colors: none) {
-    :root:not(:has(:fullscreen)):has(.project-cursor:not([hidden])),
-    :root:not(:has(:fullscreen)):has(.project-cursor:not([hidden])) *,
-    :root:not(:has(:fullscreen)):has(.project-cursor:not([hidden])) dialog::backdrop {
+@media (any-pointer: fine) and (any-hover: hover) and (forced-colors: none) {
+  :root:not(:has(:fullscreen)):has(.project-cursor[data-mouse] .key-views [data-ready]) {
+    &, & *, & dialog::backdrop {
       cursor: none !important;
-    }
-
-    /* Only the square blends with the page. Leave the icons in full color. */
-    .project-cursor:not([hidden]) {
-      display: contents;
-      pointer-events: none;
     }
   }
 }
 
-.cursor-square,
+:root:has(:fullscreen) .project-cursor {
+  display: none;
+}
+
+.project-cursor:has(.cursor-icon[data-active='true'][data-ready]) .cursor-key {
+  opacity: 0;
+}
+
 .cursor-icon {
   position: fixed;
   top: 0;
@@ -27,30 +29,13 @@
   z-index: 10;
   translate: calc(var(--x) - 50%) calc(var(--y) - 50%);
   pointer-events: none;
-}
-
-.cursor-square {
-  width: 16px;
-  height: 16px;
-  background: white;
-  mix-blend-mode: difference;
-  transition: opacity 150ms ease, scale 240ms ease, border-radius 200ms ease;
-}
-
-.project-cursor:has(.cursor-icon[data-active='true'][data-ready]) .cursor-square {
-  opacity: 0;
-  scale: 1.65;
-  border-radius: 24%;
-}
-
-.cursor-icon {
   opacity: 0;
   scale: 0.55;
   rotate: -9deg;
   transition: opacity 160ms ease, scale 200ms ease, rotate 200ms ease;
 }
 
-.cursor-icon[data-active='true'][data-ready] {
+.project-cursor[data-mouse] .cursor-icon[data-active='true'][data-ready] {
   opacity: 1;
   scale: 1;
   rotate: var(--tilt, 0deg);
@@ -82,4 +67,8 @@
 .cursor-hat.sorcerer {
   width: calc(var(--portrait-width) * 0.4);
   object-position: right;
+}
+
+@media (forced-colors: active), (any-hover: none) {
+  .cursor-icon { display: none; }
 }

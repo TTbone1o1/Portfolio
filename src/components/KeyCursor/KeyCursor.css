@@ -1,6 +1,6 @@
 .cursor-key {
   position: fixed;
-  z-index: 2;
+  z-index: 10;
   top: 0;
   left: 0;
   width: clamp(68px, min(6vw, 10svh), 96px);
@@ -10,6 +10,8 @@
   translate: -50% calc(-1 * var(--tip));
   pointer-events: none;
   visibility: hidden;
+  opacity: var(--key-opacity, 0);
+  transition: opacity 120ms ease;
   filter: drop-shadow(0 2px 1px #230d0073) drop-shadow(0 6px 8px #14080042);
 }
 
@@ -35,10 +37,6 @@
   left: 50%;
   overflow: visible;
   transform-origin: 0 0;
-}
-
-:root:has(.cursor-key[data-pointer] [data-ready]) .cursor-square {
-  opacity: 0;
 }
 
 @media (max-width: 700px) {
