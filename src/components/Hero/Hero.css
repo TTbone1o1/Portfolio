@@ -1,13 +1,14 @@
 .hero {
   display: flex;
   flex-direction: column;
-  justify-content: space-evenly;
-  min-height: var(--hero-height);
-  border-bottom: var(--rule);
+  justify-content: center;
+  height: var(--travel);
+  gap: clamp(20px, 2.8cqw, 56px);
 }
 
 .hero h1 {
   display: flex;
+  color: rgb(255 255 255 / var(--ink, 1));
   gap: 0.25em;
   margin-left: -0.036em;
   font-size: 12.5cqw;
@@ -52,7 +53,7 @@
 /* A quieter, centered wordmark with a standalone @. */
 [data-intro='type'] .hero {
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 1cqw;
   border: none;
 }
@@ -74,12 +75,6 @@
 }
 
 /* An asymmetric cover with the name stacked opposite the role. */
-@media (min-width: 701px) and (min-height: 501px) {
-  [data-intro='studio'] {
-    --hero-height: clamp(180px, 23.5vw, 426px);
-  }
-}
-
 [data-intro='studio'] .hero {
   flex-direction: row;
   align-items: center;
@@ -111,7 +106,7 @@
 
 @media (max-width: 700px) and (min-height: 501px), (max-width: 500px) {
   .hero {
-    padding-block: 6cqw 14px;
+    padding-block: 0;
     gap: 5cqw;
   }
 
@@ -157,6 +152,7 @@
 
   [data-intro='studio'] .hero {
     flex-direction: column;
+    justify-content: center;
     align-items: stretch;
     padding-block: 7cqw 14px;
   }
@@ -201,4 +197,9 @@
   [data-intro='type'] .hero-meta {
     gap: 0.6em;
   }
+}
+
+@keyframes uncover-name {
+  from { clip-path: inset(0 0 100% -0.1em); }
+  to { clip-path: inset(0 0 0 -0.1em); }
 }

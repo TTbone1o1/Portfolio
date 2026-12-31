@@ -1,8 +1,54 @@
 .project-list {
   --stage-height: max(156px, 100svh - var(--header-height) - var(--hero-height));
-  --keyhole-width: clamp(min(16svh, 64px), var(--stage-height) * 0.235, 184px);
-  --lock-gap: calc(var(--keyhole-width) * 0.3);
-  --label-size: clamp(1rem, 1.32vw, 1.4rem);
+  --travel: calc(100svh - var(--header-height));
+  scroll-margin-top: calc(-1 * var(--travel));
+}
+
+.entrance-stage {
+  position: relative;
+  isolation: isolate;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .entrance:has(.keyhole-button) {
+    &::after {
+      content: '';
+      display: block;
+      height: var(--travel);
+    }
+
+    .entrance-stage {
+      position: sticky;
+      top: var(--header-height);
+      overflow: clip;
+    }
+
+    .hero {
+      position: absolute;
+      inset: 0 0 auto;
+    }
+
+    .entrance-stage[data-open] .hero {
+      visibility: hidden;
+    }
+
+    .entrance-stage:not([data-open]) .project {
+      clip-path: url(#keyhole-clip);
+      opacity: var(--reveal, 0);
+      pointer-events: none;
+
+      /* Start with the phone in the opening, then settle it beside the copy. */
+      .detail-body {
+        translate: calc(-24.3% * var(--peek, 0)) 0;
+      }
+
+      @media (max-width: 700px) {
+        .detail-body {
+          translate: 0 calc(-16svh * var(--peek, 0));
+        }
+      }
+    }
+  }
 }
 
 .project {
@@ -12,13 +58,6 @@
   isolation: isolate;
   background: black;
   outline: none;
-}
-
-.project-locked {
-  display: grid;
-  place-items: center;
-  height: var(--stage-height);
-  border-bottom: var(--rule);
 }
 
 /* Invert the index as the white mask passes underneath it. */

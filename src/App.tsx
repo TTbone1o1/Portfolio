@@ -4,7 +4,6 @@ import { About } from './components/About/About'
 import { Contact } from './components/Contact/Contact'
 import { Footer } from './components/Footer/Footer'
 import { Header } from './components/Header/Header'
-import { Hero } from './components/Hero/Hero'
 import { ProjectList } from './components/ProjectList/ProjectList'
 import { ProjectCursor } from './components/ProjectCursor/ProjectCursor'
 import { profile } from './content/portfolio'
@@ -49,10 +48,9 @@ export default function App() {
       <div className="portfolio" id="top" data-intro={design}>
         <Header {...navigation} plainMark={design === 'type'} />
         <main>
-          {/* Keep unlock and playback state while visiting About. */}
+          {/* Keep the project and playback state while visiting About. */}
           <div hidden={isAbout}>
-            <Hero design={design} />
-            <ProjectList />
+            <ProjectList design={design} />
           </div>
           {isAbout && <About />}
         </main>

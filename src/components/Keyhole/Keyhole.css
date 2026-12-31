@@ -1,61 +1,39 @@
 .keyhole-button {
-  display: grid;
-  justify-items: center;
-  gap: var(--lock-gap);
-  padding: min(4svh, 18px) 32px;
-  font-size: var(--label-size);
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.024em;
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  color: transparent;
+  height: 0.7275em;
+  outline-color: white;
 }
 
-.keyhole-button:focus-visible {
-  outline: none;
-}
-
-.keyhole-button:focus-visible span {
-  outline: 2px solid;
-  outline-offset: 8px;
+[data-intro='signature'] .keyhole-button {
+  margin-left: -0.023em;
+  padding-left: 0.023em;
 }
 
 .keyhole-button svg {
-  width: var(--keyhole-width);
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 100%;
   overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.7;
+  color: rgb(255 255 255 / var(--ink, 1));
+}
+
+.keyhole-shape {
+  fill: black;
+  stroke: white;
+  stroke-width: 0.065;
   stroke-linejoin: round;
 }
 
-.keyhole-opening {
-  display: none;
+[data-intro='type'] .keyhole-button,
+[data-intro='studio'] .keyhole-button {
+  height: 0.55em;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .keyhole-opening {
-    /* Anchor the zoom to the center of the round part, 82 of 278 units down. */
-    --center: calc((var(--stage-height) - var(--lock-gap) - var(--label-size) * 1.2) / 2);
-    display: block;
-    position: absolute;
-    z-index: 1;
-    top: calc(var(--center) - var(--keyhole-width) * 57 / 164);
-    left: 50%;
-    translate: -50% -29.4964%;
-    overflow: visible;
-    pointer-events: none;
-    fill: black;
-    visibility: hidden;
-    animation: open-keyhole 760ms cubic-bezier(0.68, 0.02, 0.32, 1);
-  }
-}
-
-@keyframes open-keyhole {
-  from {
-    visibility: visible;
-    width: var(--keyhole-width);
-  }
-  to {
-    visibility: visible;
-    width: max(130vw, 2100px);
-  }
+[data-intro='type'] .keyhole-button svg {
+  width: 0.47em;
+  left: 0.028em;
 }

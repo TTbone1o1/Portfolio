@@ -1,6 +1,6 @@
 # Abraham May’s portfolio
 
-A React and TypeScript portfolio built with Vite and pnpm. Fonts and project recordings are local. The keyhole uses a single SVG shape for both the outline and the expanding cutout. It works without WebGL.
+A React and TypeScript portfolio built with Vite and pnpm. Fonts and project recordings are local. Scroll through the keyhole in the final A of Abraham to reveal the first project, or select the letter or Selected work. Scrolling back up reverses the zoom. Reduced motion keeps the introduction and projects in normal document flow.
 
 ## Development
 
@@ -22,7 +22,7 @@ The default homepage uses the signature and the full name in capitals. Open `/?i
 - Edit the About copy and contact details in `profile`. The portrait is `public/abraham-may.jpg`. The Portio avatar is part of the recording.
 - Store an H.264 `<id>.mp4` and matching `<id>.jpg` poster in `public/projects/`. Describe the action in `previewAlt`. Each iOS project cursor uses `<id>-icon.webp`.
 - For a voice preview, include an AAC track, set `hasMemo: true` and add `<id>.vtt` with English captions timed to the video. **Hear memo** replays the clip from the beginning with sound.
-- Each component has its own folder in [src/components](src/components). ProjectList unlocks all projects together. Keyhole draws the expanding opening. ProjectCursor switches between an inverted square and the app icon under the mouse. ProjectDetails animates the remaining projects as they scroll into view. ProjectPreview manages playback and the device frame. PreviewControls handles seeking and full screen.
+- Each component has its own folder in [src/components](src/components). ProjectList pairs the hero with the first project in a sticky frame. Keyhole uses one SVG path for both the letter and the expanding opening. ProjectCursor switches between an inverted square and the app icon under the mouse. ProjectDetails animates the remaining projects as they scroll into view. ProjectPreview manages playback and the device frame. PreviewControls handles seeking and full screen.
 
 ## Preview recordings
 
