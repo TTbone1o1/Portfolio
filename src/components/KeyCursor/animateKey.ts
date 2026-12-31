@@ -47,6 +47,7 @@ export function animateKey(
   let frame = 0
   let previous = 0
   let settled = false
+  let heading = 51
 
   function draw(now: number) {
     frame = 0
@@ -74,15 +75,33 @@ export function animateKey(
     const { center, approach, turn, fade } = pose
     const arc = Math.sin(approach * Math.PI)
     const origin = start ?? pointer ?? pose.idle ?? center
-    const x = origin.x + (center.x - origin.x) * approach - 16 * unit * arc
-    const y = origin.y + (center.y - origin.y) * approach - 36 * unit * arc
+    const dx = center.x - origin.x
+    const dy = center.y - origin.y
+    const distance = Math.hypot(dx, dy)
+    const x = origin.x + dx * approach
+    const y = origin.y + dy * approach
     illuminate(now, pose, x, y)
     if (fade === 1) return
+
+    // Aim the shaft along the same axis as the ray. Keep the last bearing
+    // inside the aperture, where a single pixel could reverse the key.
+    let steering = 0
+    if (pose.idle && !pose.unlock) {
+      if (distance > pose.radius * 1.2) {
+        const target = Math.atan2(dx, -dy) * 180 / Math.PI
+        const delta = (target - heading) * Math.PI / 180
+        steering = Math.atan2(Math.sin(delta), Math.cos(delta)) * 180 / Math.PI
+        heading += steering * (dt ? 1 - Math.exp(-24 * dt) : 1)
+      }
+    } else if (!pose.unlock || pose.unlock.focus > 0) {
+      heading = 51
+    }
 
     // The first part of the atlas pushes the shaft into the lock. Rotate
     // the guard around the seated tip only after the teeth disappear.
     const twist = smoothstep(0.45, 1, turn)
-    const angle = 51 + 60 * Math.tanh(swing / 60) * (1 - approach) - 20 * arc - 16 * approach + 82 * twist
+    const bank = pose.idle ? 12 : 60
+    const angle = heading + bank * Math.tanh(swing / 60) * (1 - approach) + 82 * twist
     const view = turn > 0 ? 40 + Math.round(23 * turn)
       : Math.max(0, Math.min(39, 20 + Math.round(roll * (1 - approach) + 10 * arc)))
     const scale = pose.size * (1 - fade * 0.72 + 0.08 * arc)
@@ -99,7 +118,7 @@ export function animateKey(
     const radians = angle * Math.PI / 180
     const dangling = swingChain(x - arm * Math.sin(radians), y + arm * Math.cos(radians), unit * scale, dt)
     const moving = Math.abs(swing) + Math.abs(velocity) + Math.abs(roll) + Math.abs(momentum)
-    settled = !dangling && moving <= 0.15
+    settled = !dangling && moving <= 0.15 && Math.abs(steering) < 0.05
     if ((pose.idle || !settled) && !motion.matches && !pose.unlock) {
       frame = requestAnimationFrame(draw)
     } else {

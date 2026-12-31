@@ -32,17 +32,27 @@ export function createLightCanvas(canvas: HTMLCanvasElement) {
     const edge = v / (0.025 + u)
     return Math.exp(-5 * edge * edge) * (1 - u ** 2) ** 2 * Math.min(1, 80 * u)
   })
+  // Continuous filament between the two hot ends. The center scatters
+  // slightly more, but never fades to zero before it reaches the lock.
+  const filament = texture(256, 96, (u, v) => {
+    const width = 0.53 + 0.47 * Math.sin(Math.PI * u)
+    const falloff = v / width
+    return (0.78 * Math.exp(-128 * falloff ** 2) + 0.22 * Math.exp(-5 * falloff ** 2)) / width
+  })
 
   const beginFrame = () => {
     // The largest layers are deliberately soft. Bound the fill cost on HiDPI
     // screens and keep the actual key and typography at native resolution.
-    const scale = Math.min(devicePixelRatio, 1.5, 1440 / Math.max(innerWidth, innerHeight))
-    const width = Math.round(innerWidth * scale)
-    const height = Math.round(innerHeight * scale)
+    const w = canvas.clientWidth
+    const h = canvas.clientHeight
+    if (!w || !h) return
+    const scale = Math.min(devicePixelRatio, 1.5, 1440 / Math.max(w, h))
+    const width = Math.round(w * scale)
+    const height = Math.round(h * scale)
     if (canvas.width !== width) canvas.width = width
     if (canvas.height !== height) canvas.height = height
-    ctx.setTransform(scale, 0, 0, scale, 0, 0)
-    ctx.clearRect(0, 0, innerWidth, innerHeight)
+    ctx.setTransform(width / w, 0, 0, height / h, 0, 0)
+    ctx.clearRect(0, 0, w, h)
     ctx.globalCompositeOperation = 'lighter'
     ctx.globalAlpha = 1
   }
@@ -62,7 +72,12 @@ export function createLightCanvas(canvas: HTMLCanvasElement) {
     ctx.restore()
   }
 
-  return { ctx, beginFrame, pool, ray }
+  const connect = (length: number, spread: number, alpha: number) => {
+    ctx.globalAlpha = Math.min(1, alpha)
+    ctx.drawImage(filament, 0, -spread, length, spread * 2)
+  }
+
+  return { ctx, beginFrame, pool, ray, connect }
 }
 
 export type LightCanvas = NonNullable<ReturnType<typeof createLightCanvas>>

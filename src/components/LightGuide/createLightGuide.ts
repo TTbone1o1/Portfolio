@@ -4,7 +4,7 @@ import { lantern } from './lantern'
 import { createLightCanvas } from './lightCanvas'
 import { unlockLight } from './unlockLight'
 
-export function createLightGuide(guide: HTMLElement, motion: MediaQueryList) {
+export function createLightGuide(guide: HTMLElement, title: HTMLElement, motion: MediaQueryList) {
   const canvas = guide.querySelector('canvas')!
   let surface: ReturnType<typeof createLightCanvas>
   let arrival: number | undefined
@@ -21,6 +21,7 @@ export function createLightGuide(guide: HTMLElement, motion: MediaQueryList) {
       if (arrival !== undefined) {
         arrival = undefined
         guide.style.removeProperty('--white')
+        title.style.removeProperty('--reach')
         canvas.width = 0
       }
       return
@@ -40,6 +41,10 @@ export function createLightGuide(guide: HTMLElement, motion: MediaQueryList) {
     surface.beginFrame()
 
     const time = motion.matches ? 2 : (now - arrival) / 1000
+    // Let light travel out through the inscription as it hits the lock.
+    const wash = unlock ? 1 : smoothstep(0.92, 1.95, time)
+    const reachWidth = innerWidth * (innerWidth <= 700 ? 1.04 : 0.72)
+    title.style.setProperty('--reach', `${radius * 3 + wash * reachWidth}px`)
     if (time < 1.1 && !unlock) {
       const incoming = smoothstep(0, 0.42, time) * (1 - smoothstep(0.42, 1.1, time))
       surface.ctx.save()

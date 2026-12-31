@@ -13,7 +13,7 @@ pnpm dev
 
 Run `pnpm lint` and `pnpm build` to check the code and create the production site in `dist/`. Use `pnpm preview` to inspect the build.
 
-The intro starts in Inter. The other choices are Cinzel, Anton, Bodoni Moda and Orbitron. The header appears as the projects come into view. Open `/?intro=type` for mixed case and a plain @ in the header, or `/?intro=studio` for a stacked name.
+The intro starts in Cinzel. The other choices are Inter, Anton, Bodoni Moda and Orbitron. The header appears as the projects come into view. Open `/?intro=type` for mixed case and a plain @ in the header, or `/?intro=studio` for a stacked name.
 
 ## Updating content
 
@@ -46,7 +46,7 @@ Test play, pause, seeking, full screen and the Crosi link. Videos pause offscree
 
 On Bubblr, select **Hear memo** midway through the silent loop. The blob should move with the recording from its first word. The sun should dissolve into the Dynamic Island before the app returns to listening. Check that **CC** toggles the captions, then scroll away during playback and return to verify that sound stays off.
 
-On arrival a highlight should pass over the key and a beam should travel to the lock. Move the mouse across the name. The light should stay attached to the tip and the chain should swing and settle. Tap the first A five times and check that the beam meets the lock for each font. Scrolling away from the lock should brighten the beam and keep the name centered.
+On arrival a highlight should pass over the key and a beam should travel to the lock. The name should brighten outward from the opening. Move the mouse across the name. The shaft should aim at the lock, the light should stay attached to the tip and the chain should swing and settle. Tap the first A five times and check that the beam meets the lock for each font. Scrolling away from the lock should brighten the beam and keep the name centered.
 
 Scroll over the lock to seat and turn the key. Light should fill the screen over three seconds, hold at white briefly, then bring Pixme into focus. Repeated wheel events should not interrupt the reveal. With reduced motion, the light stays steady and the keyhole leads directly to the work.
 

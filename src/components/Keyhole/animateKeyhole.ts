@@ -22,7 +22,7 @@ export function animateKeyhole(entrance: HTMLDivElement, key: HTMLDivElement) {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const controller = new AbortController()
   const { signal } = controller
-  const light = createLightGuide(stage.querySelector<HTMLElement>('.light-guide')!, motion)
+  const light = createLightGuide(stage.querySelector<HTMLElement>('.light-guide')!, title, motion)
   const placeKey = animateKey(key, motion, signal, light.draw)
   const setLock = bindLock(stage, unlock, light.hint, signal)
 
@@ -39,11 +39,13 @@ export function animateKeyhole(entrance: HTMLDivElement, key: HTMLDivElement) {
 
   function lantern() {
     const viewport = height + top
+    const narrow = width < 700 && viewport > width
+    const idleX = narrow ? x + 0.065 * width : x - Math.min(0.14 * width, 0.26 * viewport)
     return {
       center: { x, y: y + top },
-      idle: { x: Math.max(width * 0.29, Math.min(width * 0.45, 195)), y: viewport * 0.16 },
+      idle: { x: idleX, y: viewport * (narrow ? 0.642 : 0.655) },
       radius,
-      size: Math.min(1.18, viewport / 650, width / 320),
+      size: Math.min(1.08, viewport / 745, width / 370),
     }
   }
 
@@ -171,7 +173,9 @@ export function animateKeyhole(entrance: HTMLDivElement, key: HTMLDivElement) {
     radius = mark.a
     x = mark.e - bounds.left
     y = mark.f - bounds.top
-    title.style.transformOrigin = `${mark.e - name.left}px ${mark.f - name.top}px`
+    title.style.setProperty('--lock-x', `${mark.e - name.left}px`)
+    title.style.setProperty('--lock-y', `${mark.f - name.top}px`)
+    title.style.transformOrigin = 'var(--lock-x) var(--lock-y)'
     if (motion.matches) {
       began = undefined
       title.style.removeProperty('--ink')

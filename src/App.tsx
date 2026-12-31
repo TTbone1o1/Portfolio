@@ -8,9 +8,7 @@ import { animateKeyhole } from './components/Keyhole/animateKeyhole'
 import { ProjectList } from './components/ProjectList/ProjectList'
 import { ProjectCursor } from './components/ProjectCursor/ProjectCursor'
 import { profile } from './content/portfolio'
-
-const intro = new URLSearchParams(location.search).get('intro')
-const design = intro === 'type' || intro === 'studio' ? intro : 'signature'
+import { design } from './intro'
 
 export default function App() {
   const [isAbout, setIsAbout] = useState(location.hash === '#about')

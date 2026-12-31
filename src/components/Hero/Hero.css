@@ -19,6 +19,9 @@
   justify-content: center;
   gap: 0.25em;
   width: max-content;
+  /* Leave room for italic letters to overhang the lighting mask. */
+  padding-inline: 0.14em;
+  margin-inline: -0.14em;
   color: rgb(255 255 255 / var(--ink, 1));
   font-size: calc(min(11.2cqw, 216px, 30svh) * var(--scale, 1));
   line-height: 1;
@@ -27,6 +30,7 @@
 }
 
 .font-switch {
+  outline-color: #fff3d1;
   text-transform: inherit;
   transition: text-shadow 280ms;
 }
@@ -35,23 +39,23 @@
   text-shadow: 0 0 0.18em rgb(255 232 174 / 48%);
 }
 
-/* Leave room for italic letters to overhang the lighting mask. */
 .hero[data-font='Inter'] h1 {
-  padding-inline: 0.09em;
-  margin-inline: -0.09em;
+  --scale: 0.89;
 }
 
 /* Keep both the lock and the leading A in reach as the type changes. */
 .hero[data-font='Cinzel'] h1 {
-  --scale: 0.99;
+  --scale: 0.84;
+  --lock-margin: -0.08em 0;
+  gap: 0.28em;
   font-family: Cinzel, serif;
   font-weight: 600;
   font-style: normal;
-  letter-spacing: 0.003em;
+  letter-spacing: 0.052em;
 }
 
 .hero[data-font='Anton'] h1 {
-  --scale: 1.36;
+  --scale: 1.2;
   --lock-margin: -0.04em;
   font-family: Anton, sans-serif;
   font-weight: 400;
@@ -61,11 +65,11 @@
 }
 
 .hero[data-font='Bodoni Moda'] h1 {
-  --scale: 1.31;
+  --scale: 1.16;
   --lock-margin: -0.032em;
   /* Give the italic y room to extend beyond the mask's line box. */
-  padding: 0 0.1em 0.2em;
-  margin: 0 -0.1em -0.2em;
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
   font-family: 'Bodoni Moda', serif;
   font-weight: 600;
   text-transform: none;
@@ -73,7 +77,7 @@
 }
 
 .hero[data-font='Orbitron'] h1 {
-  --scale: 0.92;
+  --scale: 0.83;
   --lock-margin: -0.06em;
   font-family: Orbitron, sans-serif;
   font-weight: 700;
@@ -114,22 +118,41 @@
     line-height: 0.96;
   }
 
+  .hero[data-font='Cinzel'] h1 {
+    --scale: 0.92;
+    gap: 0.1em;
+  }
+
+  .hero[data-font='Inter'] h1 { --scale: 1; }
+  .hero[data-font='Bodoni Moda'] h1 { --scale: 1.31; }
+  .hero[data-font='Anton'] h1 { --scale: 1.36; }
+  .hero[data-font='Orbitron'] h1 { --scale: 0.92; }
+
   [data-intro='type'] .hero[data-font='Inter'] h1,
   [data-intro='studio'] .hero[data-font='Inter'] h1 {
     font-size: min(20cqw, 23svh);
   }
 }
 
-@keyframes uncover-name {
-  from { clip-path: inset(0 -0.1em 100% -0.1em); }
-  to { clip-path: inset(0 -0.1em 0 -0.1em); }
-}
-
-/* The lock stays bright. Let the moving shaft reflect on the surrounding type. */
+/* A continuous satin finish across the letters, strongest at the lock. */
 @media (forced-colors: none) {
   .entrance-stage[data-lock] .hero h1 {
+    --reach: 0.75em;
+  }
+
+  .hero .engraving {
+    padding-inline: 0.14em;
+    margin-inline: -0.14em;
+    background: linear-gradient(180deg, #fff8e9 16%, #f4e5c9 42%, #bfab8a 70%, #f6e7cb 85%);
+    background-clip: text;
+    color: transparent;
+    opacity: var(--ink, 1);
+  }
+
+  .hero h1 {
     mask-image:
-      radial-gradient(ellipse 31vw 66svh at 50% 40%, black, transparent),
-      linear-gradient(#ffffffde, #ffffffba);
+      radial-gradient(circle var(--reach, 72vw) at var(--lock-x, 50%) var(--lock-y, 50%),
+        black 4%, #ffffffb8 60%, transparent),
+      linear-gradient(#ffffff65, #ffffff3b);
   }
 }

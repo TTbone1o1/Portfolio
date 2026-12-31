@@ -8,13 +8,26 @@ export function Keyhole() {
   return (
     <a href="#work" className="keyhole-button" aria-label="Reveal all projects">
       a
-      <svg aria-hidden="true" viewBox="-1.44 -1 2.88 3.32">
-        <path className="keyhole-shape" d={opening} fill="currentColor" />
+      <svg aria-hidden="true" viewBox="-1.44 -1.06 2.88 3.44">
         <defs>
+          <linearGradient id="lock-edge" x1="0" x2=".35" y1="0" y2="1">
+            <stop stopColor="#fff6d7" />
+            <stop offset=".34" stopColor="#b79158" />
+            <stop offset=".56" stopColor="#fff6d7" />
+            <stop offset=".8" stopColor="#957549" />
+            <stop offset="1" stopColor="#ffedc4" />
+          </linearGradient>
+          <radialGradient id="lock-depth" cx=".5" cy=".3" r=".73">
+            <stop stopColor="#4b3218" />
+            <stop offset=".6" stopColor="#181006" />
+            <stop offset="1" stopColor="#080603" />
+          </radialGradient>
           <clipPath id="keyhole-clip">
             <path d={opening} />
           </clipPath>
         </defs>
+        <path className="keyhole-shape" d={opening} fill="url(#lock-depth)"
+          stroke="url(#lock-edge)" strokeWidth=".115" strokeLinejoin="round" />
       </svg>
     </a>
   )

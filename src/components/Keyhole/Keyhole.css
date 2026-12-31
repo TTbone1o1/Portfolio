@@ -16,6 +16,10 @@
   color: white;
 }
 
+@media (forced-colors: active) {
+  .keyhole-shape { fill: LinkText; stroke: LinkText; }
+}
+
 [data-intro='type'] .keyhole-button,
 [data-intro='studio'] .keyhole-button {
   height: 0.55em;
@@ -24,7 +28,7 @@
 /* Aim at the visible silhouette with a mouse. Keep the full tap target on touch. */
 @media (pointer: fine) and (hover: hover) {
   .keyhole-button { pointer-events: none; }
-  .keyhole-shape { pointer-events: visibleFill; }
+  .keyhole-shape { pointer-events: visiblePainted; }
 }
 
 /* Prevent native scrolling behind the puzzle, including touch momentum.

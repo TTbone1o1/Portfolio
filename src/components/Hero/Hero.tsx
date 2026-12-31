@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react'
 import { profile } from '../../content/portfolio'
+import { nameFonts } from '../../intro'
 import { Keyhole } from '../Keyhole/Keyhole'
 import './Hero.css'
 
-const fonts = ['Inter', 'Cinzel', 'Anton', 'Bodoni Moda', 'Orbitron'] as const
 const [firstName, lastName] = profile.name.split(' ')
 const lastA = firstName.toLowerCase().lastIndexOf('a')
 
 export function Hero() {
   const [index, setIndex] = useState(0)
-  const font = fonts[index]
+  const font = nameFonts[index]
 
   useEffect(() => {
     // Warm the next face so the keyhole doesn't move twice on the first tap.
-    const next = fonts[(index + 1) % fonts.length]
+    const next = nameFonts[(index + 1) % nameFonts.length]
     void document.fonts.load(`1em "${next}"`).catch(() => {})
   }, [index])
 
@@ -23,21 +23,21 @@ export function Hero() {
         <span>
           <button
             type="button"
-            className="font-switch"
-            aria-label={`Change name font, ${font}, ${index + 1} of ${fonts.length}`}
-            onClick={() => setIndex(current => (current + 1) % fonts.length)}
+            className="font-switch engraving"
+            aria-label={`Change name font, ${font}, ${index + 1} of ${nameFonts.length}`}
+            onClick={() => setIndex(current => (current + 1) % nameFonts.length)}
           >
             {firstName[0]}
           </button>
           {lastA <= 0 ? firstName.slice(1) : (
             <>
-              {firstName.slice(1, lastA)}
+              <span className="engraving">{firstName.slice(1, lastA)}</span>
               <Keyhole />
-              {firstName.slice(lastA + 1)}
+              <span className="engraving">{firstName.slice(lastA + 1)}</span>
             </>
           )}
         </span>{' '}
-        <span>{lastName}</span>
+        <span><span className="engraving">{lastName}</span></span>
       </h1>
     </section>
   )
