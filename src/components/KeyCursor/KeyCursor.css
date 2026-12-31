@@ -17,10 +17,6 @@
   visibility: visible;
 }
 
-.cursor-key[data-aim] {
-  transition: transform 150ms ease-out;
-}
-
 .key-views {
   position: absolute;
   inset: 0;

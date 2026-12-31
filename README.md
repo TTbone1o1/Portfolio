@@ -1,6 +1,6 @@
 # Abraham May’s portfolio
 
-A React and TypeScript portfolio built with Vite and pnpm. Fonts and project recordings are local. A full-height keyhole replaces the final A in Abraham. Scroll, select the keyhole or use the down arrow to turn the gold key and reveal the first project. Scrolling back up reverses the zoom. Reduced motion keeps the introduction and projects in normal document flow.
+A React and TypeScript portfolio built with Vite and pnpm. Fonts and project recordings are local. A full-height keyhole replaces the final A in Abraham. Scroll to reveal the work, or activate the keyhole or down arrow to turn the gold key. Scrolling back up reverses the zoom. Reduced motion keeps the introduction and projects in normal document flow.
 
 ## Development
 
@@ -46,6 +46,6 @@ Test play, pause, seeking, full screen and the Crosi link. Videos pause offscree
 
 On Bubblr, select **Hear memo** midway through the silent loop. The blob should move with the recording from its first word. The sun should dissolve into the Dynamic Island before the app returns to listening. Check that **CC** toggles the captions, then scroll away during playback and return to verify that sound stays off.
 
-Wave the mouse across the intro. The grip and chain should swing, then settle. Hovering over the keyhole centers the tip. Click to see the shaft slide in and the guard turn. Try the down arrow, then interrupt the animation by scrolling back up. With reduced motion, the key should stay at its resting angle.
+Wave the mouse through the keyhole. The tip should follow the pointer across it. The chain and charm should trail the grip, swing past it and settle vertically. Scroll forward and back with the pointer still to see the key bank and recover. Click the keyhole or down arrow to see the shaft slide in and the guard turn. Try interrupting the animation by scrolling back up. With reduced motion, the key and chain should stay at their resting angles.
 
 Hold the mouse still over the project text and scroll. Each iOS project should show its own icon. The inverted square should return over Crosi, controls and navigation. Touch and forced colors keep native pointer behavior.

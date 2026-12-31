@@ -24,6 +24,7 @@ export function animateKeyhole(entrance: HTMLDivElement | null) {
   let frame = 0
   let autoScroll = 0
   let previous = -1
+  let lastFrame = 0
   let width = 0
   let height = 0
   let top = 0
@@ -31,33 +32,47 @@ export function animateKeyhole(entrance: HTMLDivElement | null) {
   let y = 0
   let radius = 0
 
-  function update() {
+  function update(now = performance.now()) {
     frame = 0
     if (!radius) return
 
     // Allow for rounding of the anchor's fractional scroll position.
-    const p = Math.min(1, Math.max(0, window.scrollY / (height - 1)))
-    if (p === previous) return
+    const target = Math.min(1, Math.max(0, window.scrollY / (height - 1)))
+    if (target === previous) return
+    // Soften individual wheel steps without delaying the actual page scroll,
+    // explicit navigation or a jump past the intro.
+    let p = target
+    if (!motion.matches && !autoScroll && previous >= 0 && target < 1 &&
+        Math.abs(target - previous) > 0.001) {
+      const dt = Math.max(0, Math.min(32, now - lastFrame))
+      p = previous + (target - previous) * (1 - Math.exp(-dt / 55))
+      frame = requestAnimationFrame(update)
+    }
+    lastFrame = now
     previous = p
     stage.toggleAttribute('data-nav', p >= 0.65)
 
     if (motion.matches) {
-      placeKey(x, y + top, 0, 0, p > 0 ? 1 : 0)
+      placeKey({ center: { x, y: y + top }, approach: 0, turn: 0, fade: p > 0 ? 1 : 0, scroll: 0, unlocking: false })
       return
     }
 
     stage.toggleAttribute('data-open', p === 1)
-    const zoom = Math.max(0, (p - 0.29) / 0.71)
+    const zoom = p * (0.64 + 0.36 * p)
     const center = smooth(0, 0.55, zoom)
     const cx = x + (width / 2 - x) * center
     const cy = y + (height * (0.4 + 0.1 * smooth(0.55, 1, zoom)) - y) * center
-    const r = radius + (Math.hypot(width, height) / 2 - radius) * zoom ** 3
+    const initial = radius * (1 + 0.32 * smooth(0, 0.3, p))
+    const r = initial + (Math.hypot(width, height) / 2 - initial) * zoom ** 3
 
     // Seat the key in the circle, turn it, then pass through the opening.
-    const align = smooth(0, 0.095, p)
-    const turn = smooth(0.095, 0.32, p)
-    const fade = smooth(0.32, 0.43, p)
-    placeKey(cx, cy + top, align, turn, fade)
+    const align = smooth(0, 0.125, p)
+    const turn = smooth(0.125, 0.35, p)
+    const fade = smooth(0.35, 0.495, p)
+    placeKey({
+      center: { x: cx, y: cy + top }, approach: align, turn, fade,
+      scroll: p * height, unlocking: !!autoScroll,
+    })
     title.style.setProperty('--unlock', String(turn * (1 - fade)))
     cue.style.opacity = String(1 - align)
     cue.style.visibility = align === 1 ? 'hidden' : ''
@@ -99,12 +114,13 @@ export function animateKeyhole(entrance: HTMLDivElement | null) {
   }
 
   function measure() {
+    cancelAnimationFrame(frame)
     previous = -1
     title.style.transform = ''
     if (!hero.offsetWidth) {
       cancelScroll()
       radius = 0
-      placeKey(0, 0, 0, 0, 1)
+      placeKey({ center: { x: 0, y: 0 }, approach: 0, turn: 0, fade: 1, scroll: 0, unlocking: false })
       return
     }
 

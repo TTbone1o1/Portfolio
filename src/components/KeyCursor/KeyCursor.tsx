@@ -1,11 +1,7 @@
 import keyViews from './key.webp'
 import './KeyCursor.css'
 
-// Interleave face-on and edge-on links along the curve from the pommel.
-const links = [
-  [0, 3, 10], [-3, 9, 38], [-9, 13, 66], [-16, 14, 88], [-23, 14, 97],
-  [-30, 12, 111], [-36, 8, 133], [-41, 3, 147], [-44, -3, 161],
-]
+const linkCount = 9
 
 export function KeyCursor() {
   return (
@@ -35,17 +31,16 @@ export function KeyCursor() {
             <stop offset="1" stopColor="#ffca1a" />
           </radialGradient>
         </defs>
-        {links.map(([x, y, angle], i) => (
+        {Array.from({ length: linkCount }, (_, i) => (
           <ellipse
-            key={x}
+            key={i}
             rx={i % 2 ? 1.2 : 2.4}
             ry="4.9"
             stroke="url(#link-gold)"
             strokeWidth="1.8"
-            transform={`translate(${x} ${y}) rotate(${angle})`}
           />
         ))}
-        <g transform="translate(-47 -13) rotate(-35)" fill="url(#charm-gold)">
+        <g fill="url(#charm-gold)">
           <circle cx="-7" cy="-6.5" r="4.7" />
           <circle cx="7" cy="-6.5" r="4.7" />
           <circle r="7.4" />
