@@ -1,0 +1,21 @@
+.navigation {
+  display: flex;
+  align-items: center;
+}
+
+.navigation > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  line-height: 1.2;
+}
+
+.navigation > :is(a, button):is(:hover, :focus-visible) span {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.navigation [aria-current] {
+  font-weight: 700;
+}

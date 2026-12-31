@@ -1,3 +1,5 @@
+@import './textMotion.css';
+
 @font-face {
   font-family: Inter;
   font-weight: 100 900;
@@ -25,7 +27,6 @@
   --page-width: min(93.3333%, 1680px);
   --header-height: clamp(72px, min(6.6vw, 10svh), 116px);
   --hero-height: clamp(171px, 20.35vw, 366px);
-  --stage-height: clamp(470px, 100svh - var(--header-height) - var(--hero-height), 840px);
   font-family: Inter, Arial, sans-serif;
   font-synthesis: none;
   color: white;
@@ -107,16 +108,14 @@ button {
   :root {
     --page-width: calc(100% - 36px);
     --header-height: 68px;
-    --hero-height: auto;
-    --stage-height: clamp(275px, 100svh - 62vw - 140px, 640px);
+    --hero-height: calc(56vw + 76px);
   }
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
   :root {
     --header-height: 56px;
-    --hero-height: clamp(122px, 16vw, 178px);
-    --stage-height: max(228px, 100svh - var(--header-height));
+    --hero-height: clamp(105px, 15vw, 152px);
   }
 }
 

@@ -41,6 +41,16 @@
   object-fit: cover;
 }
 
+.demo video:not(:fullscreen)::cue {
+  font: 600 clamp(12px, 2.85cqh, 20px) / 1.3 Inter, sans-serif;
+  color: #111;
+  text-shadow: none;
+}
+
+.demo video:not(:fullscreen)::cue(.memo) {
+  background-color: white;
+}
+
 .demo[data-device='browser'] .demo-frame {
   border-radius: clamp(8px, 2cqw, 15px);
   border: 1px solid #0002;

@@ -2,7 +2,7 @@
   display: grid;
   justify-items: center;
   gap: var(--lock-gap);
-  padding: 18px 32px;
+  padding: min(4svh, 18px) 32px;
   font-size: var(--label-size);
   font-weight: 500;
   line-height: 1.2;

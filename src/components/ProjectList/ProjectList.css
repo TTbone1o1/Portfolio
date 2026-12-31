@@ -1,15 +1,16 @@
-.project {
-  --keyhole-width: clamp(78px, var(--stage-height) * 0.235, 184px);
+.project-list {
+  --stage-height: max(156px, 100svh - var(--header-height) - var(--hero-height));
+  --keyhole-width: clamp(min(16svh, 64px), var(--stage-height) * 0.235, 184px);
   --lock-gap: calc(var(--keyhole-width) * 0.3);
   --label-size: clamp(1rem, 1.32vw, 1.4rem);
+}
+
+.project {
+  --project-padding: clamp(20px, 3.5vw, 64px);
   position: relative;
   overflow: clip;
   isolation: isolate;
   background: black;
-}
-
-.project.unlocked {
-  background: white;
   outline: none;
 }
 
@@ -23,7 +24,7 @@
 /* Invert the index as the white mask passes underneath it. */
 .project-index {
   position: absolute;
-  inset: clamp(24px, 2.9vw, 52px) 0 auto;
+  inset: calc(var(--project-padding) + 24px) 0 auto;
   z-index: 2;
   display: flex;
   align-items: center;
@@ -37,8 +38,9 @@
   opacity: 0.57;
 }
 
-.project-index svg {
-  width: 0.82em;
-  fill: currentColor;
-  margin-right: 0.55em;
+@media (max-width: 700px) {
+  .project-index {
+    top: calc(var(--project-padding) + 3vw);
+    justify-content: flex-end;
+  }
 }

@@ -1,0 +1,28 @@
+.contact {
+  padding-block: 5.7cqw 6cqw;
+  font-size: clamp(1rem, 3.4cqw, 1.375rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.contact h2 {
+  margin: 0 0 0.35em -0.04em;
+  font-size: 12cqw;
+  line-height: 1;
+  letter-spacing: -0.058em;
+}
+
+.contact .contact-links {
+  grid-template-columns: auto 1fr;
+  column-gap: 1.3em;
+}
+
+.contact .contact-links a:is([href^='tel:'], [href^='mailto:']) {
+  grid-column: 1 / -1;
+}
+
+.contact .contact-links a[href^='https:'] {
+  margin-top: 0.6em;
+  font-size: 0.9em;
+  font-weight: 650;
+}

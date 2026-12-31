@@ -17,6 +17,59 @@
   outline-offset: -4px;
 }
 
+.preview-controls:has(.memo-sound) {
+  width: min(100%, clamp(350px, 60cqh, 390px));
+}
+
+.preview-controls .memo-sound {
+  flex-basis: 102px;
+  margin-left: 6px;
+  border-radius: 24px;
+  font: 600 12px Inter, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.memo-sound span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 30px;
+  background: black;
+  color: white;
+  border-radius: 20px;
+}
+
+.preview-controls .memo-sound:focus-visible {
+  outline-offset: 1px;
+}
+
+.caption-icon {
+  border: 1.5px solid black;
+  border-radius: 4px;
+  padding: 2px;
+  font: 800 10px/1 Inter, sans-serif;
+  letter-spacing: -0.04em;
+}
+
+[aria-pressed='true'] .caption-icon {
+  background: black;
+  color: white;
+}
+
+@container (width < 340px) {
+  .preview-controls .memo-sound {
+    flex-basis: 80px;
+    margin-left: 0;
+  }
+
+  .memo-sound svg,
+  .preview-controls:has(.memo-sound) > span {
+    display: none;
+  }
+}
+
 /* Make the whole recording a play target without covering the app controls. */
 .playback::before {
   content: '';

@@ -1,40 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
 import type { Project } from '../../content/portfolio'
+import { revealOnView } from '../../revealOnView'
 import { Arrow } from '../Arrow/Arrow'
 import { ProjectPreview } from '../ProjectPreview/ProjectPreview'
 import './ProjectDetails.css'
 
-interface ProjectDetailsProps {
-  project: Project
-  isEntry: boolean
-}
-
-export function ProjectDetails({ project, isEntry }: ProjectDetailsProps) {
-  const panel = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(isEntry || !('IntersectionObserver' in window))
-
-  useEffect(() => {
-    // Observe the full article. The clipped panel has zero width before its wipe.
-    const article = panel.current?.closest('article')
-    if (!article || visible) return
-
-    const observer = new IntersectionObserver(
-      ([item]) => {
-        if (!item.isIntersecting) return
-        setVisible(true)
-      },
-      { rootMargin: '0px 0px -112px' },
-    )
-
-    observer.observe(article)
-    return () => observer.disconnect()
-  }, [visible])
-
+export function ProjectDetails({ project }: { project: Project }) {
   const technologies =
     project.platform === 'iOS' ? [project.platform, ...project.technologies] : project.technologies
 
   return (
-    <div className="project-surface" ref={panel} data-revealed={visible}>
+    <div className="project-surface">
       <div className="page-width detail-inner">
         <div className="detail-body" data-platform={project.platform}>
           <div className="detail-copy">
@@ -58,7 +33,7 @@ export function ProjectDetails({ project, isEntry }: ProjectDetailsProps) {
               )}
             </div>
           </div>
-          <div className="detail-art">
+          <div ref={revealOnView} className="detail-art">
             <ProjectPreview project={project} />
           </div>
         </div>

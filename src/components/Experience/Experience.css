@@ -1,0 +1,35 @@
+.experience {
+  display: grid;
+  grid-template-columns: 3fr minmax(max-content, 1fr);
+  gap: 1em;
+  margin: 0;
+  padding-block: clamp(24px, 2.75vw, 48px);
+  border-bottom: var(--rule);
+  font-size: clamp(1rem, 1.32cqw, 1.375rem);
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+}
+
+.experience dt {
+  font-weight: 550;
+}
+
+.experience svg {
+  display: block;
+  height: 1.3em;
+  margin-bottom: 0.55em;
+  fill: currentColor;
+}
+
+.experience dd {
+  margin: 0.2em 0 0;
+  font-weight: 450;
+  color: #a2a2a8;
+}
+
+@container (width < 540px) {
+  .experience {
+    grid-template-columns: 1fr auto;
+    font-size: clamp(0.8125rem, 4cqw, 1rem);
+  }
+}

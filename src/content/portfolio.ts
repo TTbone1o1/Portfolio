@@ -1,21 +1,29 @@
 export const profile = {
   name: 'Abraham May',
-  role: 'Front-end developer',
-  platforms: 'Web & iOS',
-  skills: ['React', 'TypeScript', 'SwiftUI'],
+  currentJob: {
+    company: 'GS&F',
+    title: 'Interactive Developer',
+    location: 'Nashville, TN',
+  },
+  footer: {
+    heading: 'Thanks for stopping by.',
+    work: 'I hope it left you with a bit of curiosity and inspiration.',
+    about: 'Of all the tabs you’ve got open,\nI’m glad you spent a little time in this one.',
+  },
+  introduction: 'I’m Abraham. My two favorite words are “What if?”',
   about: [
-    'I’m Abraham, a front-end developer building apps for the web and iOS.',
-    'I like starting with a small frustration. I kept writing the same caption for three different platforms, so I built Crosi. I wanted to keep a journal without filling a page every day, so I made TimeCapped.',
+    'I’m a developer in Nashville. I build websites with React and TypeScript and iPhone apps with SwiftUI.',
+    'Most of my apps start in one very long list in Notes. Some ideas come to me in the shower. Others wake me up in the middle of the night. I could add a new “what if” every day of the year.',
+    'My brother always says the hardest part of going to the gym is putting on your shoes. For me, the hardest part of coding is opening my laptop. A good “what if” gets me to open it and start building.',
+    'What if you could flip over a photo on your phone and scribble a note on the back?',
+    'That one became Pixme.',
   ],
   linkedin: 'https://www.linkedin.com/in/abrahammay/',
   github: 'https://github.com/TTbone1o1',
-  resumeUrl: '',
-  email: '',
-  phone: '',
+  resumeUrl: '/Abraham_Resume.pdf',
+  email: 'abrahammay1015@gmail.com',
+  phone: '615-604-9977',
 }
-
-export const profilePages = ['About', 'Résumé', 'Contact'] as const
-export type ProfilePage = (typeof profilePages)[number]
 
 export interface Project {
   id: string
@@ -27,6 +35,7 @@ export interface Project {
   description: string
   technologies: string[]
   previewAlt: string
+  hasMemo?: boolean
   url?: string
 }
 
@@ -42,7 +51,35 @@ export const projects: Project[] = [
       'Press the shutter and watch a print develop on the board. Turn it over to leave a note or sketch on the back.',
     technologies: ['SwiftUI'],
     previewAlt:
-      'A dog eyes a muffin in the viewfinder. The print develops, flips over for a “Nice try! :)” note and turns back.',
+      'Two October photos sit on the board. A new mirror selfie develops and flips over for the note “Me with twin :)” before dropping onto the board.',
+  },
+
+  {
+    id: 'bubblr',
+    name: 'Bubblr',
+    summary: 'Voice notes that move as you speak.',
+    platform: 'iOS',
+    category: 'In development',
+    headline: 'See your voice as you speak.',
+    description:
+      'The blob moves as you talk. Say “Good morning” and it turns into a sun. Send the note and watch the sun scatter into sparks.',
+    technologies: ['SwiftUI'],
+    hasMemo: true,
+    previewAlt:
+      'A black blob moves with my voice, turns into a sun, then breaks into golden particles that stream into the Dynamic Island as the note is shared.',
+  },
+  {
+    id: 'portio',
+    name: 'Portio',
+    summary: 'A calorie tracker that starts with a photo.',
+    platform: 'iOS',
+    category: 'Calorie tracker',
+    headline: 'Track calories with a photo.',
+    description:
+      'Take a photo of your meal. Portio logs it and estimates calories, protein and fat.',
+    technologies: ['SwiftUI'],
+    previewAlt:
+      'A photo of spicy ramen shrinks while Portio scans it. Sample nutrition estimates appear, then the meal joins the daily log.',
   },
   {
     id: 'timecapped',
@@ -56,32 +93,6 @@ export const projects: Project[] = [
     technologies: ['SwiftUI'],
     previewAlt:
       'A city photo opens to reveal a journal entry. Choosing an earlier day on the calendar brings up a bowl of ramen.',
-  },
-  {
-    id: 'portio',
-    name: 'Portio',
-    summary: 'A food journal that starts with a photo.',
-    platform: 'iOS',
-    category: 'Food journal',
-    headline: 'A food journal that starts with a photo.',
-    description:
-      'Take a photo of your meal. Portio logs it and estimates calories, protein and fat.',
-    technologies: ['SwiftUI'],
-    previewAlt:
-      'A photo of spicy ramen shrinks while Portio scans it. Sample nutrition estimates appear, then the meal joins the daily log.',
-  },
-  {
-    id: 'bubblr',
-    name: 'Bubblr',
-    summary: 'Voice notes that move as you speak.',
-    platform: 'iOS',
-    category: 'In development',
-    headline: 'See your voice as you speak.',
-    description:
-      'I built a little character that moves as you talk. Say “I love you” and it turns into a heart you can replay, save or share.',
-    technologies: ['SwiftUI'],
-    previewAlt:
-      'A pink heart pulses during playback, bursts into tiny hearts and settles into the list of saved recordings.',
   },
   {
     id: 'crosi',
@@ -98,6 +109,10 @@ export const projects: Project[] = [
     url: 'https://crosi.co',
   },
 ]
+
+export function projectIconPath(project: Project) {
+  return `/projects/${project.id}-icon.webp`
+}
 
 export function formatCount(value: number) {
   return String(value).padStart(2, '0')
