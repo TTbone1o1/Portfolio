@@ -1,17 +1,34 @@
 import './Keyhole.css'
 
-const shape = 'M82 0a82 82 0 0 1 30.9 157.9L139 278H25l26.1-120.1A82 82 0 0 1 82 0Z'
-// The outer path covers the panel. Even-odd fill cuts the same keyhole out of it.
-const cover = 'M-6000 -3000H6000V3000H-6000Z'
+// The circle is centered at the origin with unit radius. The zoom follows it
+// from the full-height mark in "HAM" to the live project behind the name.
+const opening = 'M0 -1A1 1 0 0 1 .4 .917L1.08 2.32H-1.08L-.4 .917A1 1 0 0 1 0 -1Z'
 
-export function Keyhole({ opening = false }: { opening?: boolean }) {
+export function Keyhole() {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 164 278"
-      className={opening ? 'keyhole-opening' : undefined}
-    >
-      <path fillRule="evenodd" d={opening ? cover + shape : shape} />
-    </svg>
+    <a href="#work" className="keyhole-button" aria-label="Reveal all projects">
+      a
+      <svg aria-hidden="true" viewBox="-1.44 -1.06 2.88 3.44">
+        <defs>
+          <linearGradient id="lock-edge" x1="0" x2=".35" y1="0" y2="1">
+            <stop stopColor="#fff6d7" />
+            <stop offset=".34" stopColor="#b79158" />
+            <stop offset=".56" stopColor="#fff6d7" />
+            <stop offset=".8" stopColor="#957549" />
+            <stop offset="1" stopColor="#ffedc4" />
+          </linearGradient>
+          <radialGradient id="lock-depth" cx=".5" cy=".3" r=".73">
+            <stop stopColor="#4b3218" />
+            <stop offset=".6" stopColor="#181006" />
+            <stop offset="1" stopColor="#080603" />
+          </radialGradient>
+          <clipPath id="keyhole-clip">
+            <path d={opening} />
+          </clipPath>
+        </defs>
+        <path className="keyhole-shape" d={opening} fill="url(#lock-depth)"
+          stroke="url(#lock-edge)" strokeWidth=".115" strokeLinejoin="round" />
+      </svg>
+    </a>
   )
 }

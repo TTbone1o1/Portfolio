@@ -1,20 +1,20 @@
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { About } from './components/About/About'
 import { Contact } from './components/Contact/Contact'
 import { Footer } from './components/Footer/Footer'
 import { Header } from './components/Header/Header'
-import { Hero } from './components/Hero/Hero'
+import { animateKeyhole } from './components/Keyhole/animateKeyhole'
 import { ProjectList } from './components/ProjectList/ProjectList'
 import { ProjectCursor } from './components/ProjectCursor/ProjectCursor'
 import { profile } from './content/portfolio'
-
-const intro = new URLSearchParams(location.search).get('intro')
-const design = intro === 'type' || intro === 'studio' ? intro : 'signature'
+import { design } from './intro'
 
 export default function App() {
   const [isAbout, setIsAbout] = useState(location.hash === '#about')
   const [contactOpen, setContactOpen] = useState(false)
+  const entrance = useRef<HTMLDivElement>(null)
+  const key = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
     // A new visit resets the keyhole and its scroll position together.
@@ -43,23 +43,26 @@ export default function App() {
     }
   }, [isAbout])
 
+  useLayoutEffect(() => {
+    if (entrance.current && key.current) return animateKeyhole(entrance.current, key.current)
+  }, [])
+
   const navigation = { isAbout, onContact: () => setContactOpen(true) }
   return (
     <>
       <div className="portfolio" id="top" data-intro={design}>
         <Header {...navigation} plainMark={design === 'type'} />
         <main>
-          {/* Keep unlock and playback state while visiting About. */}
+          {/* Keep the project and playback state while visiting About. */}
           <div hidden={isAbout}>
-            <Hero design={design} />
-            <ProjectList />
+            <ProjectList entranceRef={entrance} />
           </div>
           {isAbout && <About />}
         </main>
         <Footer {...navigation} />
       </div>
       {contactOpen && <Contact onClose={() => setContactOpen(false)} />}
-      <ProjectCursor dialogOpen={contactOpen} />
+      <ProjectCursor keyRef={key} isAbout={isAbout} dialogOpen={contactOpen} />
     </>
   )
 }

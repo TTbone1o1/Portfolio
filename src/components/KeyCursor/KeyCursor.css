@@ -1,0 +1,75 @@
+.cursor-key {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  width: clamp(68px, min(6vw, 10svh), 96px);
+  aspect-ratio: 96 / 256;
+  --tip: calc(21 / 256 * 100%);
+  transform-origin: 50% var(--tip);
+  translate: -50% calc(-1 * var(--tip));
+  pointer-events: none;
+  visibility: hidden;
+  opacity: var(--key-opacity, 0);
+  transition: opacity 120ms ease;
+  filter: brightness(var(--exposure, 1)) drop-shadow(0 2px 1px #230d0073) drop-shadow(0 6px 8px #14080042);
+}
+
+.cursor-key[data-visible]:has([data-ready]) {
+  visibility: visible;
+}
+
+.key-views {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.key-views img {
+  display: block;
+  width: 800%;
+  height: 800%;
+}
+
+.key-chain {
+  position: absolute;
+  width: 100%;
+  left: 50%;
+  overflow: visible;
+  transform-origin: 0 0;
+}
+
+@media (max-width: 700px) {
+  .cursor-key {
+    width: min(15vw, 65px);
+  }
+}
+
+@media (forced-colors: active) {
+  .cursor-key { display: none; }
+}
+
+.cursor-key[data-lit] {
+  filter: brightness(var(--exposure, 1.06)) drop-shadow(0 2px 2px #180c0385) drop-shadow(0 0 10px #ffe4a54a);
+}
+
+/* Clip the moving reflection to the same frame as the metal. */
+.cursor-key[data-lit] .key-views:has([data-ready])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  mask-image: url('./key.webp');
+  mask-size: 800% 800%;
+  mask-position: inherit;
+  background: linear-gradient(158deg, transparent 42%, #fff7cd44 47%, white 50%, #fff3c650 53%, transparent 58%) 0 0 / 100% 300%;
+  animation: polish 840ms 40ms cubic-bezier(.26,.46,.44,1) reverse both;
+}
+
+.cursor-key[data-turning] .key-views:has([data-ready])::after {
+  animation: polish 680ms ease-out both;
+}
+
+@keyframes polish {
+  from { background-position-y: 100%; }
+  to { background-position-y: 0%; }
+}

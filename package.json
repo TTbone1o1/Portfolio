@@ -12,7 +12,11 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource/anton": "^6.0.2",
+    "@fontsource/bodoni-moda": "^6.0.1",
+    "@fontsource/cinzel": "^6.0.1",
     "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/orbitron": "^6.0.0",
     "react": "^19.2.5",
     "react-dom": "^19.2.5"
   },

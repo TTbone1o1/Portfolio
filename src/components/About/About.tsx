@@ -12,6 +12,8 @@ export function About() {
       </div>
       <img
         className="about-portrait"
+        data-cursor-hat
+        draggable={false}
         src="/abraham-may.jpg"
         width="1536"
         height="2048"

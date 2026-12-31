@@ -1,61 +1,40 @@
+/* Let the font reserve the A's advance width and draw the keyhole in its place. */
 .keyhole-button {
-  display: grid;
-  justify-items: center;
-  gap: var(--lock-gap);
-  padding: min(4svh, 18px) 32px;
-  font-size: var(--label-size);
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.024em;
-}
-
-.keyhole-button:focus-visible {
-  outline: none;
-}
-
-.keyhole-button:focus-visible span {
-  outline: 2px solid;
-  outline-offset: 8px;
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  color: transparent;
+  height: 0.7275em;
+  outline-color: white;
 }
 
 .keyhole-button svg {
-  width: var(--keyhole-width);
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.7;
-  stroke-linejoin: round;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: white;
 }
 
-.keyhole-opening {
-  display: none;
+@media (forced-colors: active) {
+  .keyhole-shape { fill: LinkText; stroke: LinkText; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .keyhole-opening {
-    /* Anchor the zoom to the center of the round part, 82 of 278 units down. */
-    --center: calc((var(--stage-height) - var(--lock-gap) - var(--label-size) * 1.2) / 2);
-    display: block;
-    position: absolute;
-    z-index: 1;
-    top: calc(var(--center) - var(--keyhole-width) * 57 / 164);
-    left: 50%;
-    translate: -50% -29.4964%;
-    overflow: visible;
-    pointer-events: none;
-    fill: black;
-    visibility: hidden;
-    animation: open-keyhole 760ms cubic-bezier(0.68, 0.02, 0.32, 1);
-  }
+[data-intro='type'] .keyhole-button,
+[data-intro='studio'] .keyhole-button {
+  height: 0.55em;
 }
 
-@keyframes open-keyhole {
-  from {
-    visibility: visible;
-    width: var(--keyhole-width);
-  }
-  to {
-    visibility: visible;
-    width: max(130vw, 2100px);
-  }
+/* Aim at the visible silhouette with a mouse. Keep the full tap target on touch. */
+@media (pointer: fine) and (hover: hover) {
+  .keyhole-button { pointer-events: none; }
+  .keyhole-shape { pointer-events: visiblePainted; }
+}
+
+/* Prevent native scrolling behind the puzzle, including touch momentum.
+   A hidden Work page must never lock About. */
+:root:has(main > :not([hidden]) .entrance-stage[data-lock]) {
+  overflow-y: hidden;
+  overscroll-behavior-y: none;
+  touch-action: pinch-zoom;
 }
