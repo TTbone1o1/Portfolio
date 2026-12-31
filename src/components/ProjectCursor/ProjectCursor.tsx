@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { projectIconPath, projects } from '../../content/portfolio'
+import { KeyCursor } from '../KeyCursor/KeyCursor'
 import './ProjectCursor.css'
 
 const apps = projects.filter(project => project.platform === 'iOS')
@@ -33,9 +34,15 @@ export function ProjectCursor({ dialogOpen }: { dialogOpen: boolean }) {
     }
 
     function updateIcon(target: Element | null) {
-      // Keep the small, precise square over links and playback controls.
+      const control = target?.closest('button, input, a')
+      if (target?.closest('.hero') && (!control || control.matches('.keyhole-button'))) {
+        setActive('key')
+        return
+      }
+
+      // Keep the small, precise square over navigation and playback controls.
       const panel = target?.closest<HTMLElement>('[data-cursor-app]')
-      setActive(target?.closest('button, input, a') ? undefined : panel?.dataset.cursorApp)
+      setActive(control ? undefined : panel?.dataset.cursorApp)
     }
 
     function move(event: PointerEvent) {
@@ -77,6 +84,7 @@ export function ProjectCursor({ dialogOpen }: { dialogOpen: boolean }) {
   return createPortal(
     <>
       <span className="cursor-square" />
+      {!dialogOpen && active === 'key' && <KeyCursor />}
       {apps.map(app => (
         <img
           key={app.id}

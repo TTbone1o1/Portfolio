@@ -1,0 +1,25 @@
+.cursor-key {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  width: clamp(42px, 4vw, 56px);
+  aspect-ratio: 56 / 136;
+  overflow: hidden;
+  translate: calc(var(--x) - 50%) calc(var(--y) - 1%);
+  transform-origin: 50% 1%;
+  rotate: -36deg;
+  filter: drop-shadow(0 1px 1px #05091bac) drop-shadow(0 5px 7px #0b194233);
+}
+
+.cursor-key img {
+  display: block;
+  width: 800%;
+  height: 800%;
+  translate: 0 -62.5%;
+}
+
+.project-cursor:has(.cursor-key [data-ready]) .cursor-square {
+  opacity: 0;
+}

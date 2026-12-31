@@ -1,6 +1,6 @@
 # Abraham May’s portfolio
 
-A React and TypeScript portfolio built with Vite and pnpm. Fonts and project recordings are local. Scroll through the keyhole in the final A of Abraham to reveal the first project, or select the letter or Selected work. Scrolling back up reverses the zoom. Reduced motion keeps the introduction and projects in normal document flow.
+A React and TypeScript portfolio built with Vite and pnpm. Fonts and project recordings are local. A full-height keyhole replaces the final A in Abraham. Scroll through it, click it, or choose Selected work to see the first project. Scrolling back up reverses the zoom. Reduced motion keeps the introduction and projects in normal document flow.
 
 ## Development
 
@@ -22,7 +22,7 @@ The default homepage uses the signature and the full name in capitals. Open `/?i
 - Edit the About copy and contact details in `profile`. The portrait is `public/abraham-may.jpg`. The Portio avatar is part of the recording.
 - Store an H.264 `<id>.mp4` and matching `<id>.jpg` poster in `public/projects/`. Describe the action in `previewAlt`. Each iOS project cursor uses `<id>-icon.webp`.
 - For a voice preview, include an AAC track, set `hasMemo: true` and add `<id>.vtt` with English captions timed to the video. **Hear memo** replays the clip from the beginning with sound.
-- Each component has its own folder in [src/components](src/components). ProjectList pairs the hero with the first project in a sticky frame. Keyhole uses one SVG path for both the letter and the expanding opening. ProjectCursor switches between an inverted square and the app icon under the mouse. ProjectDetails animates the remaining projects as they scroll into view. ProjectPreview manages playback and the device frame. PreviewControls handles seeking and full screen.
+- Each component has its own folder in [src/components](src/components). ProjectList pairs the hero with the first project in a sticky frame. Keyhole uses one SVG path for both the letter and the expanding opening. ProjectCursor switches between the key, an inverted square and the app icons. KeyCursor uses 64 views of an original 3D model in one WebP so the key can turn without WebGL. ProjectDetails animates the remaining projects as they scroll into view. ProjectPreview manages playback and the device frame. PreviewControls handles seeking and full screen.
 
 ## Preview recordings
 
@@ -38,7 +38,7 @@ The iOS clips use the projects’ SwiftUI screens in isolated iPhone simulators.
 
 ## Interaction checks
 
-Check that the work section starts with one keyhole. Click, tap, or press Enter or Space on **Reveal all projects**. The page should scroll to Pixme just below the header, with the next project out of view. Scroll down to reveal the remaining projects without unlocking again. Reload to return to the intro and reset the keyhole.
+Check that the work section starts with one keyhole. Click, tap, or press Enter on **Reveal all projects**. The page should scroll to Pixme just below the header, with the next project out of view. Scroll down to reveal the remaining projects without unlocking again. Reload to return to the intro and reset the keyhole.
 
 Check both navigation menus. About should open in the current tab at `#about`. Returning to Work should preserve unlocked projects. Test the Contact dialog, its email and phone links, and the separate Resume PDF tab.
 
@@ -46,4 +46,6 @@ Test play, pause, seeking, full screen and the Crosi link. Videos pause offscree
 
 On Bubblr, select **Hear memo** midway through the silent loop. The blob should move with the recording from its first word. The sun should dissolve into the Dynamic Island before the app returns to listening. Check that **CC** toggles the captions, then scroll away during playback and return to verify that sound stays off.
 
-Hold the mouse still over the project text and scroll. Each iOS project should show its own icon. The inverted square should return over Crosi, controls, navigation and the keyhole. Touch and forced colors keep native pointer behavior.
+Wave the mouse across the intro. The tip of the key should stay on the pointer while the handle swings and settles. With reduced motion, the key should stay at its resting angle.
+
+Hold the mouse still over the project text and scroll. Each iOS project should show its own icon. The inverted square should return over Crosi, controls and navigation. Touch and forced colors keep native pointer behavior.

@@ -43,8 +43,9 @@ export function animateKeyhole(entrance: HTMLDivElement | null) {
     const r = radius + (Math.hypot(width, height) / 2 - radius) * p ** 3
     meta.style.opacity = String(1 - smooth(0, 0.18, p))
     title.style.setProperty('--ink', String(1 - smooth(0.27, 0.52, p)))
-    title.style.opacity = String(1 - smooth(0.48, 0.57, p))
-    title.style.transform = p < 0.57 ? `translate(${tx}px, ${ty}px) scale(${r / radius})` : ''
+    // Keep white behind the live preview until it has fully faded in.
+    title.style.opacity = p < 0.58 ? '1' : '0'
+    title.style.transform = p < 0.58 ? `translate(${tx}px, ${ty}px) scale(${r / radius})` : ''
     clip.setAttribute('transform', `translate(${x + tx} ${y + ty}) scale(${r})`)
     project.style.setProperty('--reveal', String(smooth(0.41, 0.58, p)))
     project.style.setProperty('--peek', String(1 - smooth(0.56, 0.94, p)))

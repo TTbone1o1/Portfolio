@@ -22,7 +22,7 @@ export function Hero({ design }: { design: IntroDesign }) {
           {lastA < 0 ? firstName : (
             <>
               {firstName.slice(0, lastA)}
-              <Keyhole design={design} />
+              <Keyhole />
               {firstName.slice(lastA + 1)}
             </>
           )}
