@@ -41,10 +41,12 @@ export function ProjectCursor({ keyRef, isAbout, dialogOpen }: ProjectCursorProp
     let y = 0
     let frame = 0
     let portrait: Element | null = null
+    let keepKey = false
 
     function hide() {
       cursor.removeAttribute('data-mouse')
       portrait = null
+      keepKey = false
       setActive(undefined)
     }
 
@@ -52,7 +54,13 @@ export function ProjectCursor({ keyRef, isAbout, dialogOpen }: ProjectCursorProp
       if (portrait) cursor.style.setProperty('--portrait-width', `${portrait.clientWidth}px`)
     }
 
-    function updateIcon(target: Element | null) {
+    function updateIcon(target: Element | null, fromPointer = false) {
+      // The reveal can put the first project under a stationary key. Wait
+      // for pointer input there, or a scroll to another project, to swap icons.
+      const stage = target?.closest('.entrance-stage')
+      if (stage?.hasAttribute('data-lock')) keepKey = true
+      else if (!stage || fromPointer) keepKey = false
+
       if (target?.hasAttribute('data-cursor-hat')) {
         // Pick once per entry, including when the photo scrolls under the mouse.
         if (target !== portrait) {
@@ -67,7 +75,7 @@ export function ProjectCursor({ keyRef, isAbout, dialogOpen }: ProjectCursorProp
       const control = target?.closest('button, input, a')
 
       const panel = target?.closest<HTMLElement>('[data-cursor-app]')
-      setActive(control ? undefined : panel?.dataset.cursorApp)
+      setActive(control || keepKey ? undefined : panel?.dataset.cursorApp)
     }
 
     function move(event: PointerEvent) {
@@ -77,7 +85,7 @@ export function ProjectCursor({ keyRef, isAbout, dialogOpen }: ProjectCursorProp
       cursor.style.setProperty('--x', `${x}px`)
       cursor.style.setProperty('--y', `${y}px`)
       cursor.toggleAttribute('data-mouse', true)
-      if (event.target instanceof Element) updateIcon(event.target)
+      if (event.target instanceof Element) updateIcon(event.target, true)
     }
 
     // A reveal or a scroll can change the project beneath a stationary mouse.

@@ -14,17 +14,23 @@ type Point = { x: number, y: number }
 export type KeyPose = {
   idle?: Point
   radius: number
-  unlock?: { lightTime: number, focus: number }
+  unlock?: { lightTime: number, focus: number, release: number }
   center: Point
   approach: number
   turn: number
-  fade: number
   size: number
   scroll: number
 }
 
 export const restingKey: KeyPose = {
-  center: { x: 0, y: 0 }, approach: 0, turn: 0, fade: 0, size: 0.45, scroll: 0, radius: 0,
+  center: { x: 0, y: 0 }, approach: 0, turn: 0, size: 0.45, scroll: 0, radius: 0,
+}
+
+const restingAngle = 51
+
+function shortestTurn(from: number, to: number) {
+  const delta = (to - from) * Math.PI / 180
+  return Math.atan2(Math.sin(delta), Math.cos(delta)) * 180 / Math.PI
 }
 
 export function animateKey(
@@ -47,7 +53,7 @@ export function animateKey(
   let frame = 0
   let previous = 0
   let settled = false
-  let heading = 51
+  let heading = restingAngle
 
   function draw(now: number) {
     frame = 0
@@ -72,42 +78,47 @@ export function animateKey(
     roll += (momentum - roll) * (1 - Math.exp(-28 * dt))
     momentum *= Math.exp(-9 * dt)
 
-    const { center, approach, turn, fade } = pose
+    const { center, approach, turn, unlock } = pose
+    const release = unlock?.release ?? 0
     const arc = Math.sin(approach * Math.PI)
     const origin = start ?? pointer ?? pose.idle ?? center
     const dx = center.x - origin.x
     const dy = center.y - origin.y
     const distance = Math.hypot(dx, dy)
-    const x = origin.x + dx * approach
-    const y = origin.y + dy * approach
-    illuminate(now, pose, x, y)
-    if (fade === 1) return
 
     // Aim the shaft along the same axis as the ray. Keep the last bearing
     // inside the aperture, where a single pixel could reverse the key.
     let steering = 0
-    if (pose.idle && !pose.unlock) {
+    if (pose.idle && !unlock) {
       if (distance > pose.radius * 1.2) {
         const target = Math.atan2(dx, -dy) * 180 / Math.PI
-        const delta = (target - heading) * Math.PI / 180
-        steering = Math.atan2(Math.sin(delta), Math.cos(delta)) * 180 / Math.PI
+        steering = shortestTurn(heading, target)
         heading += steering * (dt ? 1 - Math.exp(-24 * dt) : 1)
       }
-    } else if (!pose.unlock || pose.unlock.focus > 0) {
-      heading = 51
+    } else if (!unlock || release === 1) {
+      heading = restingAngle
     }
 
-    // The first part of the atlas pushes the shaft into the lock. Rotate
-    // the guard around the seated tip only after the teeth disappear.
+    // Run the insertion views in both directions so the guard turns back
+    // before the shaft extends. Pull clear even if the mouse hasn't moved.
     const twist = smoothstep(0.45, 1, turn)
-    const bank = pose.idle ? 12 : 60
-    const angle = heading + bank * Math.tanh(swing / 60) * (1 - approach) + 82 * twist
+    const bank = pose.idle && release < 1 ? 12 : 60
+    const bearing = heading + shortestTurn(heading, restingAngle) * release
+    const angle = bearing + bank * Math.tanh(swing / 60) * (1 - approach) + 82 * twist
+    const radians = angle * Math.PI / 180
+    const pull = release > 0 ? 28 * unit * pose.size * arc : 0
+    const x = origin.x + dx * approach - pull * Math.sin(radians)
+    const y = origin.y + dy * approach + pull * Math.cos(radians)
+    illuminate(now, pose, x, y)
+
+    const flightRoll = roll * (1 - approach) + (release > 0 ? 0 : 10 * arc)
     const view = turn > 0 ? 40 + Math.round(23 * turn)
-      : Math.max(0, Math.min(39, 20 + Math.round(roll * (1 - approach) + 10 * arc)))
-    const scale = pose.size * (1 - fade * 0.72 + 0.08 * arc)
+      : Math.max(0, Math.min(39, 20 + Math.round(flightRoll)))
+    const scale = pose.size * (1 + 0.08 * arc)
     key.style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${scale})`
-    const visible = pointer || (pose.idle && !pose.unlock?.focus)
-    key.style.setProperty('--key-opacity', String(visible ? 1 - fade : 0))
+    // Only the stand-in key for touch and keyboard dissolves into the light.
+    const opacity = pointer ? 1 : 1 - smoothstep(0.55, 1, unlock?.lightTime ?? 0)
+    key.style.setProperty('--key-opacity', String(opacity))
     views.style.maskPosition = `${view % 8 * 100 / 7}% ${Math.floor(view / 8) * 100 / 7}%`
     sheet.style.translate = `${-(view % 8) * 12.5}% ${-Math.floor(view / 8) * 12.5}%`
 
@@ -115,11 +126,11 @@ export function animateKey(
     chain.style.top = `${ringY[view] / 256 * 100}%`
     chain.style.rotate = `${-angle}deg`
     const arm = (ringY[view] - 21) * unit * scale
-    const radians = angle * Math.PI / 180
     const dangling = swingChain(x - arm * Math.sin(radians), y + arm * Math.cos(radians), unit * scale, dt)
     const moving = Math.abs(swing) + Math.abs(velocity) + Math.abs(roll) + Math.abs(momentum)
     settled = !dangling && moving <= 0.15 && Math.abs(steering) < 0.05
-    if ((pose.idle || !settled) && !motion.matches && !pose.unlock) {
+    if (unlock) return
+    if ((pose.idle || !settled) && !motion.matches) {
       frame = requestAnimationFrame(draw)
     } else {
       swing = velocity = roll = momentum = 0
@@ -128,7 +139,7 @@ export function animateKey(
 
   function refresh() {
     settled = false
-    const visible = unit > 0 && (!!pointer || !!pose.idle) && pose.fade < 1
+    const visible = unit > 0 && (!!pointer || !!pose.idle)
     key.toggleAttribute('data-visible', visible)
     if (visible && !pose.unlock && sheet.complete) {
       if (!frame) frame = requestAnimationFrame(draw)
@@ -146,7 +157,7 @@ export function animateKey(
 
   function move(event: PointerEvent) {
     if (event.pointerType !== 'mouse' || !fine.matches) return hide()
-    if (pointer && pose.fade < 1 && !motion.matches && !pose.unlock) {
+    if (pointer && !motion.matches && (!pose.unlock || pose.unlock.release === 1)) {
       velocity += 14 * (event.movementX - 0.78 * event.movementY)
       momentum += 0.14 * event.movementX + 0.2 * event.movementY
     }
@@ -174,9 +185,8 @@ export function animateKey(
 
   return (next: KeyPose) => {
     // The metal catches the light as the guard turns past the bright rim.
-    if (next.turn || pose.turn) {
-      key.style.setProperty('--exposure', String(1 + next.turn * (0.25 + next.fade * 0.55)))
-    }
+    if (next.turn) key.style.setProperty('--exposure', String(1.06 + next.turn * 0.25))
+    else if (pose.turn) key.style.removeProperty('--exposure')
     // Only a deliberate unlock directs the pointer into the keyhole. Ordinary
     // wheel and trackpad gestures rock the blade wherever the user holds it.
     if (!next.unlock && pointer && !motion.matches) {
@@ -185,14 +195,13 @@ export function animateKey(
       momentum -= delta * 0.2
     }
     if (next.unlock && !pose.unlock) start = pointer ?? next.idle
-    if (!next.unlock || next.unlock.focus > 0) start = undefined
+    if (!next.unlock || next.unlock.release > 0) start = undefined
     if (!next.idle && pose.idle) illuminate(performance.now(), next, 0, 0)
     key.toggleAttribute('data-lit', !!next.idle)
     key.toggleAttribute('data-turning', !!next.turn)
     pose = next
     refresh()
-    // The unlock timeline already runs once per frame, even when the
-    // pointer moves while the key is fully seated or obscured by the light.
+    // The unlock timeline drives both the seated key and the live cursor.
     if (next.unlock && unit > 0) draw(performance.now())
   }
 }

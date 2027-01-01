@@ -5,7 +5,9 @@ import { bindLock } from './bindLock'
 
 // Seconds from the gesture. Scroll under the white frame so that neither the
 // project's initial paint nor the hand-off to native scrolling is visible.
-const ignition = 0.7
+const aligned = 0.3
+const ignition = 0.98
+const withdrawn = 1.72
 const white = ignition + 3
 const reveal = white + 0.2
 const duration = reveal + 1
@@ -62,14 +64,18 @@ export function animateKeyhole(entrance: HTMLDivElement, key: HTMLDivElement) {
     title.style.setProperty('--ink', String(1 - smoothstep(ignition, white - 0.5, seconds)))
     project.style.setProperty('--focus', String(focus))
     const start = lantern()
+    // Hold the stop for a beat, then unwind the guard. Keep the tip pinned
+    // until the teeth clear the lock, independently of the whiteout.
+    const turn = smoothstep(aligned, ignition, seconds) * (1 - smoothstep(1.12, withdrawn, seconds))
+    const release = smoothstep(1.46, 1.98, seconds)
+    const settle = smoothstep(withdrawn, 2.5, seconds)
     placeKey({
       ...start,
-      approach: smoothstep(0, 0.34, seconds) * (1 - progress),
-      turn: smoothstep(0.33, 1.04, seconds) * (1 - progress),
-      fade: smoothstep(1.03, 1.58, seconds) * (1 - focus),
-      size: start.size + (restingKey.size - start.size) * progress,
+      approach: smoothstep(0, aligned, seconds) * (1 - release),
+      turn,
+      size: start.size + (restingKey.size - start.size) * settle,
       scroll: progress * height,
-      unlock: { lightTime, focus },
+      unlock: { lightTime, focus, release },
     })
   }
 
